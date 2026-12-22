@@ -9,7 +9,7 @@ st.set_page_config(page_title="Bandwise · FTIR polymer ID", page_icon="🔬", l
 
 GREEN, AMBER, GRAY, BLUE, RED = "#15803d", "#b45309", "#9ca3af", "#2563eb", "#b91c1c"
 st.markdown("""<style>
-.block-container {padding-top: 2rem; max-width: 1250px}
+.block-container {padding-top: 3.2rem; max-width: 1250px}
 .siq-head h1 {font-size: 2rem; margin: 0}
 .siq-head p {color: #6b7280; margin: .2rem 0 0}
 .verdict {border-radius: .8rem; padding: 1.1rem 1.3rem; border: 1px solid; margin-bottom: .6rem}
