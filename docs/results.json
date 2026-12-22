@@ -19,17 +19,25 @@
   "Polyurethane",
   "Rubber (filled)"
  ],
- "cutoffs": [
-  0.6199999999999998,
-  0.8200000000000003
- ],
+ "rule": "margin + band check",
+ "cutoffs": {
+  "margin": 0.42,
+  "min_bands": 0.7
+ },
+ "dev_cutoff_choice": {
+  "coverage": 0.8481455563331001,
+  "accuracy_when_answered": 0.990924092409241,
+  "wrong_answers": 11,
+  "unknowns_named": 0.1
+ },
+ "note": "Re-scored with the margin rule on 2026-12-22. The sealed tests had already been seen: this is not a new accuracy claim.",
  "New lab (Jung 2018)": {
   "n": 757,
   "accuracy": 0.9828269484808454,
   "balanced": 0.9946529927760578,
   "library_match": 0.9894319682959049,
-  "answered": 0.8863936591809776,
-  "accuracy_when_answered": 0.9985096870342772
+  "answered": 0.869220607661823,
+  "accuracy_when_answered": 0.9954407294832827
  },
  "Weathered particles (FLOPP-e)": {
   "n": 191,
@@ -41,12 +49,12 @@
  },
  "Materials it was never taught": {
   "n": 47,
-  "correctly_not_sure": 0.36170212765957444
+  "correctly_not_sure": 0.46808510638297873
  },
  "equal_coverage": {
   "New lab (Jung 2018)": {
-   "answered": 671,
-   "spectraiq_wrong": 1,
+   "answered": 658,
+   "spectraiq_wrong": 3,
    "library_wrong_match_cutoff": 4,
    "library_wrong_margin_cutoff": 3
   },
@@ -80,6 +88,7 @@
    }
   ],
   "validated": false,
-  "note": "1-2 references per rubber and no independent rubber test set: suggestions are unvalidated."
+  "note": "1-2 references per rubber and no independent rubber test set: suggestions are unvalidated.",
+  "rebuilt_this_run": false
  }
 }

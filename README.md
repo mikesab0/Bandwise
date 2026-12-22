@@ -12,18 +12,20 @@ Tested on spectra kept out of training, including a lab the model never saw.
 
 | Test | Spectra | Answered | Right when it answered |
 |---|---|---|---|
-| Different lab (Jung 2018) | 757 | 88.6% | **99.9%** |
+| Different lab (Jung 2018) | 757 | 86.9% | **99.5%** |
 | Weathered particles (FLOPP-e) | 191 | 71.7% | **97.8%** |
+
+*Re-scored on 2026-12-22 after switching to the margin + band rule (see How it works). These tests had already been seen, so this is **not a new accuracy claim**. The first scoring, with the earlier model-score + library-match rule, was 88.6% / 99.9% (different lab) and 71.7% / 97.8% (weathered).*
 
 **Against plain library matching**
 
 | | SpectraIQ | Library match |
 |---|---|---|
-| Mistakes when both answer the same number (808) | **4** | 6 to 9, depending on its cutoff |
+| Mistakes when both answer the same number (795) | 6 | 6 to 9, depending on its cutoff |
 | Accuracy when forced to answer everything, different lab | 98.3% | **98.9%** |
 | Accuracy when forced to answer everything, weathered | 92.7% | **95.3%** |
 
-SpectraIQ is better at knowing when to stay silent, not at guessing. The gap is a handful of spectra, so treat it as promising, not proven.
+SpectraIQ is not better at guessing, and with the current rule it is no better than library matching with a margin cutoff at the same coverage (6 vs 6 mistakes). Where it does better is materials it was never taught: it now stays silent on 47% of them (was 36%). The differences are a handful of spectra, so treat them as promising, not proven.
 
 ## Run it
 
@@ -54,9 +56,9 @@ A second data problem turned up: in the Cowger et al. plate-reader library, spec
 1. Converts to absorbance on a common grid and drops the CO2 and diamond-ATR noise regions.
 2. Takes a first derivative and scales it, which removes baseline and thickness effects.
 3. Classifies with logistic regression, chosen over SVM, LDA, extra trees and library matching using training data only.
-4. Answers only if the model score and the closest reference both clear cutoffs set on training data.
+4. Answers only if the model's top material beats the runner-up by a margin set on training data, and at least 70% of that material's expected bands are present. The library match is always shown beside it.
 5. If there is no confident answer, screens against rubber references and shows any close match as an unvalidated suggestion.
-6. Checks the result against known band positions, to explain it rather than decide it.
+6. Shows which expected bands were found. Bands don't pick the material, but too many missing bands veto an answer.
 
 Details and known failures: [docs/MODEL_CARD.md](docs/MODEL_CARD.md). What's next: [ROADMAP.md](ROADMAP.md).
 

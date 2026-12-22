@@ -37,7 +37,7 @@ def bundle():
 def results(): return json.loads((HERE / "docs" / "results.json").read_text())
 
 B, R = bundle(), results()
-TP, TM = B["t_prob"], B["t_match"]
+TG, MB = B["t_margin"], B["min_bands"]
 SAMPLES = sorted((HERE / "build" / "samples").glob("*.csv"))
 
 def analyze(name, raw, kind="auto"):
@@ -78,19 +78,22 @@ def spectrum_figure(r, show_ref, use_rubber=False):
 
 def detail(r, key=""):
     out, ev = r["out"], r["ev"]; c0 = out["candidates"][0]; found = sum(e[2] for e in ev)
-    p_ok, m_ok = c0["prob"] >= TP, c0["match"] >= TM
+    g_ok, b_ok = out["margin_ok"], out["bands_ok"]
     if out["sure"]:
         cls, kicker, title = "ok", "Identified", out["label"]
-        why = f"Both checks passed, and {found} of {len(ev)} expected {c0['label']} bands are present." if ev else "Both checks passed."
+        why = (f"The model clearly prefers {c0['label']} over the runner-up, and {found} of {len(ev)} expected bands are present."
+               if ev else f"The model clearly prefers {c0['label']} over the runner-up (no band list for this class).")
     else:
         cls, kicker, title = "unsure", "Not sure", f"Closest is {c0['label']}"
-        fails = ([] if p_ok else ["the model isn't confident enough"]) + ([] if m_ok else ["no reference spectrum matches closely"])
+        fails = ([] if g_ok else [f"the model can't separate it from {out['candidates'][1]['label']}"]) + \
+                ([] if b_ok else [f"only {found} of {len(ev)} expected {c0['label']} bands are present"])
         why = "The evidence is too weak to call it: " + " and ".join(fails) + ". It may be a material SpectraIQ wasn't taught, a blend, or a degraded sample."
     chip = lambda ok, label, v, t: f'<span class="chip"><b class="{"pass" if ok else "fail"}">{"✓" if ok else "✗"}</b> {label} {v:.2f} <span style="color:#9ca3af">(needs {t:.2f})</span></span>'
     st.markdown(f'<div class="verdict {cls}"><div class="kicker">{kicker}</div><div class="name">{title}</div>'
-                f'<div class="why">{why}</div><div class="checks">{chip(p_ok, "Model score", c0["prob"], TP)}'
-                f'{chip(m_ok, "Library match", c0["match"], TM)}'
-                + (f'<span class="chip">{found} / {len(ev)} bands found</span>' if ev else "") + '</div></div>', unsafe_allow_html=True)
+                f'<div class="why">{why}</div><div class="checks">{chip(g_ok, "Margin over runner-up", out["margin"], TG)}'
+                + (chip(b_ok, "Bands found", out["bands_found"], MB) if ev else "")
+                + f'<span class="chip">Library match {c0["match"]:.2f} <span style="color:#9ca3af">(shown, not used)</span></span>'
+                + '</div></div>', unsafe_allow_html=True)
     rb = r["rubber"]
     if rb:
         rf = sum(e[2] for e in r["rub_ev"])
@@ -111,7 +114,6 @@ def detail(r, key=""):
                              marker_color=[GREEN if (c is c0 and out["sure"]) else "#cbd5e1" for c in C],
                              text=[f"{c['prob']:.2f}  ·  library {c['match']:.2f}" for c in C], textposition="outside",
                              hovertemplate="%{y}: model %{x:.2f}<extra></extra>"))
-        g.add_vline(x=TP, line=dict(color=AMBER, dash="dash", width=1), annotation_text="cutoff", annotation_font_size=10)
         g.update_layout(height=200, margin=dict(l=0, r=10, t=10, b=0), xaxis=dict(range=[0, 1.3], visible=False),
                         plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)")
         st.plotly_chart(g, width="stretch", config={"displayModeBar": False}, key=f"bar{key}")
@@ -133,7 +135,7 @@ def downloads(rs, stem):
                          "rubber_suggestion": r["rubber"]["label"] if r["rubber"] else ""})
     c1, c2, _ = st.columns([1, 1, 3])
     c1.download_button("⬇ CSV", pd.DataFrame(rows).to_csv(index=False), f"spectraiq_{stem}.csv", "text/csv", width="stretch")
-    c2.download_button("⬇ PDF report", build_pdf(rs, (TP, TM)), f"spectraiq_{stem}.pdf", "application/pdf", width="stretch")
+    c2.download_button("⬇ PDF report", build_pdf(rs, (TG, MB)), f"spectraiq_{stem}.pdf", "application/pdf", width="stretch")
 
 st.markdown('<div class="siq-head"><h1>🔬 SpectraIQ</h1><p>Identifies polymers from FTIR spectra, shows the peaks behind '
             'the answer, and says when it isn\'t sure.</p></div>', unsafe_allow_html=True)
@@ -179,7 +181,8 @@ with tab:
 
 # ---------------------------------------------------------------- Accuracy
 with acc:
-    st.markdown("Scored once on spectra kept out of training, including a lab the model never saw.")
+    st.markdown("Scored on spectra kept out of training, including a lab the model never saw.")
+    if R.get("note"): st.caption(R["note"])
     for key, blurb in [("New lab (Jung 2018)", "A lab whose spectra were never used for training."),
                        ("Weathered particles (FLOPP-e)", "Plastic particles collected from the environment.")]:
         r = R[key]
@@ -240,10 +243,10 @@ with how:
     st.markdown(f"""
 1. **Clean the spectrum.** Converted to absorbance, placed on a common 680–3600 cm⁻¹ grid, and the CO₂ / diamond-ATR regions are ignored.
 2. **Remove baseline and thickness effects.** A smoothed first derivative, scaled to unit variance.
-3. **Two independent checks.** A classifier trained on {R['train_n']:,} spectra gives a *model score*, and the spectrum is compared with every reference for a *library match*.
-4. **Answer only when both agree strongly.** Model score at least {TP:.2f} **and** library match at least {TM:.2f}. Otherwise it says *not sure*.
+3. **Two views.** A classifier trained on {R['train_n']:,} spectra scores every material, and the spectrum is compared with every reference for a *library match* (always shown).
+4. **Answer only when the evidence is clear.** The top material's model score must beat the runner-up by at least {TG:.2f}, **and**, for materials with a band list, at least {MB:.0%} of the expected bands must be present. Otherwise it says *not sure*. The margin cutoff was chosen on training labs only.
 5. **Rubber screen.** If there's no confident answer, the spectrum is compared with rubber reference spectra. A close match is shown as an unvalidated suggestion.
-6. **Show the evidence.** Expected bands for the top candidate are checked against the peaks in your spectrum. The bands explain the answer; they don't make it.
+6. **Show the evidence.** Expected bands for the top candidate are checked against the peaks in your spectrum. The bands don't pick the material, but too many missing bands veto an answer.
 
 **Main model classes ({len(R['classes'])}):** {", ".join(R['classes'])}.
 **Rubber screen:** {", ".join(sorted(set(B.get('rub_y', []))))}.

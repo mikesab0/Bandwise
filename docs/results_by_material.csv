@@ -1,19 +1,19 @@
 test,material,n,correct,answered,answered_correct
 New lab (Jung 2018),Nylon (PA),1,1,1,1
-New lab (Jung 2018),PE,475,465,397,396
+New lab (Jung 2018),PE,475,465,386,383
 New lab (Jung 2018),PET,1,1,1,1
-New lab (Jung 2018),PP,272,269,264,264
-New lab (Jung 2018),PS,7,7,7,7
+New lab (Jung 2018),PP,272,269,263,263
+New lab (Jung 2018),PS,7,7,6,6
 New lab (Jung 2018),PVC,1,1,1,1
 Weathered particles (FLOPP-e),ABS,1,1,1,1
 Weathered particles (FLOPP-e),Cellulose,12,12,10,10
 Weathered particles (FLOPP-e),Cellulose acetate,2,2,2,2
-Weathered particles (FLOPP-e),EVA,5,5,5,5
+Weathered particles (FLOPP-e),EVA,5,5,4,4
 Weathered particles (FLOPP-e),Nylon (PA),6,6,6,6
-Weathered particles (FLOPP-e),PE,49,43,12,12
+Weathered particles (FLOPP-e),PE,49,43,14,14
 Weathered particles (FLOPP-e),PET,22,22,22,22
-Weathered particles (FLOPP-e),PP,66,60,59,57
-Weathered particles (FLOPP-e),PS,12,11,11,10
-Weathered particles (FLOPP-e),PVC,9,8,7,7
+Weathered particles (FLOPP-e),PP,66,60,60,58
+Weathered particles (FLOPP-e),PS,12,11,9,8
+Weathered particles (FLOPP-e),PVC,9,8,8,8
 Weathered particles (FLOPP-e),Polycarbonate,1,1,1,1
-Weathered particles (FLOPP-e),Polyurethane,6,6,1,1
+Weathered particles (FLOPP-e),Polyurethane,6,6,0,0
