@@ -26,14 +26,14 @@ st.markdown("""<style>
 .rubber .t {font-weight: 600; color: #92400e} .rubber .s {color: #4b5563; font-size: .88rem; margin-top: .2rem}
 </style>""", unsafe_allow_html=True)
 
-@st.cache_resource
+@st.cache_resource(show_spinner=False)
 def bundle():
     if not (HERE / "build" / "model.joblib").exists() or not (HERE / "build" / "samples" / "PET.csv").exists():
         with st.spinner("First run: downloading open spectra and training. This takes a few minutes."):
             from bandwise.train import build; build()
     return joblib.load(HERE / "build" / "model.joblib")
 
-@st.cache_data
+@st.cache_data(show_spinner=False)
 def results(): return json.loads((HERE / "docs" / "results.json").read_text())
 
 B, R = bundle(), results()
