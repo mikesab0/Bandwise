@@ -10,6 +10,13 @@ Tasks marked **[needs Michael]** are skipped by agents.
 - [ ] **Shift augmentation.** Add ±4 cm⁻¹ shift copies to training if the dev selective metrics (E6 table) don't get worse. Report LOLO per lab.
 - [ ] **Add a 4th lab: microplastiX SpecDB** (Zenodo 10149551, CC BY 4.0). Add a license entry first, map labels, and use it as a new held-out lab for a fresh, unseen test. This is the path to a new accuracy claim.
 
+## Public expertise (literature and open data)
+- [ ] **Band literature sweep: rubbers.** For each `PENDING_REVIEW` rubber in `core.BANDS`, find 2+ open-access sources (papers, instrument application notes, standard abstracts) giving band positions. Write `docs/findings/rubber_bands_literature.md` with a table: band, assignment, positions per source, citations, and agree/disagree. Propose FKM, butyl, NR and ACM band lists the same way. Do not edit `BANDS`; Michael decides.
+- [ ] **Band literature sweep: diagnostic vs. supporting.** For the plastics in `BANDS`, cite which bands are *diagnostic* (rule a material in or out) per the literature. Output a findings doc with a proposed `DIAGNOSTIC` set; then run an E1-style dev experiment where the band veto counts only diagnostic bands.
+- [ ] **Open data scout.** Search Zenodo, Figshare, Dryad, Mendeley Data, PANGAEA and OSF for FTIR polymer or rubber datasets released since 2026-12-21 under CC BY / CC0. Add candidates to `DATA_LICENSES.md` ("Candidates") with license evidence. Repeat monthly (append a new dated task when done).
+- [ ] **Weathering literature.** Summarize open-access work on the carbonyl index and oxidation bands in PE and PP; propose how SpectraIQ should treat weathered spectra (warning, separate check, or augmentation). Dev experiment if feasible.
+- [ ] **ATR vs. transmission correction.** From open-access sources, describe the standard ATR correction (penetration-depth scaling) and test on dev whether applying it to transmission-mode training data improves leave-one-lab-out results.
+
 ## Features
 - [ ] Bruker OPUS reader. Find openly licensed sample files first; check the license of any parsing library.
 - [ ] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW.

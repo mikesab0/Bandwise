@@ -10,6 +10,9 @@ things only you can do: chemistry judgment, decisions, and talking to people.
 | 8–25 | **Today's human task** (table below). |
 | 25–30 | **Steer tonight.** Reorder `NIGHTLY_QUEUE.md`; add one task you noticed. Be specific: "investigate X; output a findings doc", not "make it better". |
 
+The PR's **Learn** section is part of the review: read it and answer its question in your comment.
+Work through `LEARNING_PATH.md` on Monday (chemistry review) and Wednesday (data), one unit every 1–2 weeks.
+
 ## Today's human task (rotate by weekday)
 | Day | Task | Why it matters |
 |---|---|---|

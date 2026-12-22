@@ -71,6 +71,14 @@ Shown in the app's *Data & licenses* tab and here:
 - Primpke S., Wirth M., Lorenz C., Gerdts G. (2018) *Anal. Bioanal. Chem.* 410:5131–5141. doi:10.1007/s00216-018-1156-x
 - Cowger W. et al., Open Specy library. doi:10.17605/OSF.IO/X7DPZ
 
+## Candidates (proposed, not yet used)
+
+Agents and Michael add possible new datasets here with license evidence. Nothing here is downloaded or used until a task approves it.
+
+| Source | Content | License (evidence) | Added by / date | Status |
+|---|---|---|---|---|
+| microplastiX SpecDB (Zenodo 10149551) | Microplastic FTIR spectra, no rubbers | CC BY 4.0 (Zenodo record) | Claude, 2026-12-21 | Queued as a 4th lab |
+
 ## Path to a commercial version
 
 1. Send the permission requests in `docs/outreach.md` (Kedzierski, Jung, De Frond/Rochman).
