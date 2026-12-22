@@ -4,47 +4,46 @@ Too few usable open rubber spectra exist to train and validate rubber classes (s
 are handled by a reference screen, not the classifier: the spectrum is compared with a small set of rubber reference
 spectra and checked for cited bands. The app shows the result as an unvalidated suggestion, never as an identification.
 
-Spectra come from the Open Specy library (pinned version). Only IDs and labels live in this repo (rubber_refs.csv);
-the spectra are downloaded at build time and never committed.
+Reference spectra are downloaded at build time from the original publication's supplementary file (Primpke et al.
+2018, ESM 2, CC BY 4.0; ~9 MB) and never committed. Only IDs and labels live in this repo (rubber_refs.csv).
+They are identical (cosine 1.000) to the copies in the Open Specy library, where they were first found.
   reference : Primpke et al. 2018 ATR spectra (CC BY 4.0), 1-2 per rubber
   excluded  : Cowger et al. 2024 plate-reader rubber spectra; on inspection they carry no usable signal or their bands
               contradict the label (e.g. "silicone" without Si-O-Si). Listed for transparency, never used.
 """
-import subprocess, sys, warnings
+import io, sys
 import numpy as np, pandas as pd
 from pathlib import Path
 from .core import to_grid, features
 
 HERE = Path(__file__).resolve().parent
 REFS = HERE / "rubber_refs.csv"
-LIB_URL = "https://d2jrxerjcsjhs7.cloudfront.net/raw.rds?versionId=LMOcxnkXhqXG_vVdXLY33smJXI9jtMK1"   # 2026-10-21 upload
+ESM_URL = ("https://static-content.springer.com/esm/art%3A10.1007%2Fs00216-018-1156-x/MediaObjects/"
+           "216_2018_1156_MOESM2_ESM.xlsx")   # Primpke et al. 2018, Anal. Bioanal. Chem. 410:5131, CC BY 4.0
 
 
 def fetch(cache):
-    """Returns (A on GRID, refs table). Downloads ~240 MB once, keeps only the selected spectra, deletes the rest."""
-    cache = Path(cache); cache.mkdir(parents=True, exist_ok=True); out = cache / "rubber.npz"
-    refs = pd.read_csv(REFS)
+    """Returns (A on GRID, refs table) for the reference rows. Downloads ~9 MB once and caches 9 spectra."""
+    cache = Path(cache); cache.mkdir(parents=True, exist_ok=True); out = cache / "rubber_primpke.npz"
+    refs = pd.read_csv(REFS); refs = refs[refs.role == "reference"].reset_index(drop=True)
     if not out.exists():
-        raw = cache / "openspecy_raw.rds"
-        if not raw.exists():
-            subprocess.run(["curl", "-sSfL", "-o", str(raw), LIB_URL], check=True)
-        import rdata
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            f = rdata.read_rds(raw, default_encoding="utf-8")["ftir"]
-        w = np.asarray(f["wavenumber"], float); X = np.asarray(f["spectra"].values, float)
-        if X.shape[0] == len(w): X = X.T
-        md = f["metadata"]; md.columns = [str(c) for c in md.columns]
-        key = md["organization"].astype(str) + "|" + md["sample_name"].astype(str)
-        pos = {k: i for i, k in enumerate(key)}
-        idx = [pos.get(f"{o}|{s}") for o, s in zip(refs.organization, refs.sample_name)]
-        found = np.array([i is not None for i in idx])
-        if not found.all(): print(f"rubber screen: {(~found).sum()} reference spectra missing from the library", file=sys.stderr)
-        A = np.array([to_grid(w, X[i], "absorbance") for i in idx if i is not None])
-        np.savez_compressed(out, A=A.astype("f4"), sample_name=refs.sample_name[found].to_numpy(str))
-        del f, X; raw.unlink()
+        import openpyxl
+        from .data import fetch_url
+        raw = fetch_url(ESM_URL, 120)
+        ws = openpyxl.load_workbook(io.BytesIO(raw), read_only=True)["References"]
+        it = ws.iter_rows(values_only=True); hdr = next(it)
+        cols = [j for j, c in enumerate(hdr) if j > 0 and isinstance(c, (int, float))]
+        w = np.array([hdr[j] for j in cols], float); want = set(refs.esm_id.astype(int)); S = {}
+        for r in it:
+            if isinstance(r[0], (int, float)) and int(r[0]) in want:
+                S[int(r[0])] = np.array([r[j] if isinstance(r[j], (int, float)) else np.nan for j in cols], float)
+        missing = want - set(S)
+        if missing: print(f"rubber screen: reference IDs missing from the supplement: {sorted(missing)}", file=sys.stderr)
+        keep = refs.esm_id.astype(int).isin(S)
+        A = np.array([to_grid(w, S[int(i)], "absorbance") for i in refs.esm_id[keep]])
+        np.savez_compressed(out, A=A.astype("f4"), esm_id=refs.esm_id[keep].to_numpy(int))
     z = np.load(out)
-    refs = refs.set_index("sample_name").loc[z["sample_name"]].reset_index()
+    refs = refs.set_index("esm_id").loc[z["esm_id"]].reset_index()
     return z["A"].astype(float), refs
 
 

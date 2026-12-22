@@ -1,4 +1,4 @@
-"""SpectraIQ core: reading, cleaning, identifying and explaining FTIR spectra."""
+"""Bandwise core: reading, cleaning, identifying and explaining FTIR spectra."""
 import io, re
 import numpy as np
 from scipy.signal import find_peaks, savgol_filter
@@ -25,7 +25,7 @@ BANDS = {
  "Cellulose acetate": {1737:"acetate C=O",1368:"CH3 bend",1220:"acetate C-O",1032:"C-O-C",902:"ring"},
  "Acrylic": {2242:"nitrile C≡N",1732:"ester C=O",1452:"CH2 bend",1230:"C-O"},
  "Rubber (filled)": {2917:"CH2 stretch",2849:"CH2 stretch",1450:"CH2 bend",1375:"CH3 bend",1085:"silica filler Si-O"},
- # Rubber reference screen (spectraiq/rubber.py). PENDING REVIEW by Michael (CLAUDE.md rule 7); sources in BAND_SOURCES.
+ # Rubber reference screen (bandwise/rubber.py). PENDING REVIEW by Michael (CLAUDE.md rule 7); sources in BAND_SOURCES.
  "Silicone rubber": {2962:"CH3 asym. stretch",1258:"Si-CH3 sym. deformation",1080:"Si-O-Si asym. stretch",1010:"Si-O-Si asym. stretch",790:"Si-C stretch / CH3 rock"},
  "Nitrile rubber (NBR)": {2920:"CH2 asym. stretch",2850:"CH2 sym. stretch",2237:"nitrile C≡N stretch",1440:"CH2 bend",966:"trans-1,4-butadiene =C-H wag",911:"1,2-vinyl =CH2 wag"},
  "SBR": {3025:"aromatic C-H stretch",2918:"CH2 stretch",1601:"aromatic ring",1493:"aromatic ring",966:"trans-1,4-butadiene =C-H wag",911:"1,2-vinyl =CH2 wag",699:"monosubstituted ring out-of-plane"},

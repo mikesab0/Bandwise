@@ -1,11 +1,11 @@
 import json, joblib, numpy as np, pandas as pd, plotly.graph_objects as go, streamlit as st
 from pathlib import Path
-from spectraiq.core import GRID, KEEP, BANDS, PENDING_REVIEW, BAND_SOURCES, clean, explain, features, identify, read_file, to_grid
-from spectraiq.rubber import screen
-from spectraiq.report import build_pdf
+from bandwise.core import GRID, KEEP, BANDS, PENDING_REVIEW, BAND_SOURCES, clean, explain, features, identify, read_file, to_grid
+from bandwise.rubber import screen
+from bandwise.report import build_pdf
 
 HERE = Path(__file__).parent
-st.set_page_config(page_title="SpectraIQ · FTIR polymer ID", page_icon="🔬", layout="wide")
+st.set_page_config(page_title="Bandwise · FTIR polymer ID", page_icon="🔬", layout="wide")
 
 GREEN, AMBER, GRAY, BLUE, RED = "#15803d", "#b45309", "#9ca3af", "#2563eb", "#b91c1c"
 st.markdown("""<style>
@@ -30,7 +30,7 @@ st.markdown("""<style>
 def bundle():
     if not (HERE / "build" / "model.joblib").exists() or not (HERE / "build" / "samples" / "PET.csv").exists():
         with st.spinner("First run: downloading open spectra and training. This takes a few minutes."):
-            from spectraiq.train import build; build()
+            from bandwise.train import build; build()
     return joblib.load(HERE / "build" / "model.joblib")
 
 @st.cache_data
@@ -106,7 +106,7 @@ def detail(r, key=""):
         title = f"Possibly {r['rubber']['label']}" if r["rubber"] else f"Closest is {c0['label']}"
         fails = ([] if g_ok else [f"the model can't separate it from {out['candidates'][1]['label']}"]) + \
                 ([] if b_ok else [f"only {found} of {len(ev)} expected {c0['label']} bands are present"])
-        why = "The evidence is too weak to call it: " + " and ".join(fails) + ". It may be a material SpectraIQ wasn't taught, a blend, or a degraded sample."
+        why = "The evidence is too weak to call it: " + " and ".join(fails) + ". It may be a material Bandwise wasn't taught, a blend, or a degraded sample."
         if r["rubber"]: why = f"The main model's closest class is {c0['label']}, but the evidence is too weak. The rubber screen below suggests {r['rubber']['label']}."
     chip = lambda ok, label, v, t: f'<span class="chip"><b class="{"pass" if ok else "fail"}">{"✓" if ok else "✗"}</b> {label} {v:.2f} <span style="color:#9ca3af">(needs {t:.2f})</span></span>'
     st.markdown(f'<div class="verdict {cls}"><div class="kicker">{kicker}</div><div class="name">{title}</div>'
@@ -154,10 +154,10 @@ def downloads(rs, stem):
                          "model_score": round(c["prob"], 3), "library_match": round(c["match"], 3),
                          "rubber_suggestion": r["rubber"]["label"] if r["rubber"] else ""})
     c1, c2, _ = st.columns([1, 1, 3])
-    c1.download_button("⬇ CSV", pd.DataFrame(rows).to_csv(index=False), f"spectraiq_{stem}.csv", "text/csv", width="stretch")
-    c2.download_button("⬇ PDF report", build_pdf(rs, (TG, MB)), f"spectraiq_{stem}.pdf", "application/pdf", width="stretch")
+    c1.download_button("⬇ CSV", pd.DataFrame(rows).to_csv(index=False), f"bandwise_{stem}.csv", "text/csv", width="stretch")
+    c2.download_button("⬇ PDF report", build_pdf(rs, (TG, MB)), f"bandwise_{stem}.pdf", "application/pdf", width="stretch")
 
-st.markdown('<div class="siq-head"><h1>🔬 SpectraIQ <span style="font-size:.8rem;vertical-align:middle;background:#ecfeff;color:#0f766e;border:1px solid #99f6e4;border-radius:999px;padding:.15rem .55rem;font-weight:600">Research preview</span></h1><p>Identifies polymers from FTIR spectra, shows the peaks behind '
+st.markdown('<div class="siq-head"><h1>🔬 Bandwise <span style="font-size:.8rem;vertical-align:middle;background:#ecfeff;color:#0f766e;border:1px solid #99f6e4;border-radius:999px;padding:.15rem .55rem;font-weight:600">Research preview</span></h1><p>Identifies polymers from FTIR spectra, shows the peaks behind '
             'the answer, and says when it isn\'t sure.</p></div>', unsafe_allow_html=True)
 tab, acc, data, how = st.tabs(["Identify", "How accurate is it?", "Data & licenses", "How it works"])
 
@@ -249,7 +249,7 @@ with acc:
 
 # ---------------------------------------------------------------- Data
 with data:
-    st.markdown("Every spectrum SpectraIQ learns from is published, open data. Licenses differ, so this build is "
+    st.markdown("Every spectrum Bandwise learns from is published, open data. Licenses differ, so this build is "
                 "**free and non-commercial**. Full details: `docs/DATA_LICENSES.md`.")
     st.dataframe(pd.DataFrame([
         ("Villegas-Camacho et al. 2024 (FTIR-Plastics C4)", "Training", "CC BY 4.0", "✅"),

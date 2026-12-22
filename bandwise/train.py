@@ -1,4 +1,4 @@
-"""Train SpectraIQ, set the "not sure" cutoff on dev data, then score the sealed tests.
+"""Train Bandwise, set the "not sure" cutoff on dev data, then score the sealed tests.
 
 Rule (experiments/RESULTS.md, E6 winner): answer only when the top1-top2 model-score margin clears a cutoff
 chosen here on dev data, and, for classes with a band list, at least core.MIN_BANDS of the expected bands are found."""
@@ -45,11 +45,11 @@ def build():
     tg = round(float(best[1]), 2)
     bundle = dict(model=model, lib_F=F[D].astype("f4"), lib_y=y[D].astype(str), t_margin=tg, min_bands=MIN_BANDS, deriv=DERIV, win=WIN,
                   lib_A=X[D].astype("f4"), lib_id=m.sample_id[D].tolist())
-    # --- rubber reference screen (unvalidated suggestions; see spectraiq/rubber.py). Optional: skipped if download fails.
+    # --- rubber reference screen (unvalidated suggestions; see bandwise/rubber.py). Optional: skipped if download fails.
     rubber_rep = None
     try:
         sr = np.flatnonzero(m.sample_id == "FLOPP-e_SR_1")
-        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "openspecy", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
+        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "rubber", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
         bundle.update({k: v for k, v in b.items() if k.startswith("rub_")})
         print("rubber screen:", json.dumps(rubber_rep))
     except Exception as e:
@@ -75,7 +75,7 @@ def build():
     for name, q in {"New lab (Jung 2018)": (m.study == "jung").to_numpy(), "Weathered particles (FLOPP-e)": m.env.to_numpy()}.items():
         i = np.flatnonzero(k & q); lab, p, c, g = score(model, F[D], y[D], F[i]); s = (g >= tg) & bands_ok(X[i], lab); n = int(s.sum())
         C = F[i] @ F[D].T / F.shape[1]; S = np.stack([C[:, y[D] == t].max(1) for t in cl], 1); so = np.sort(S, 1); bad = cl[S.argmax(1)] != y[i]
-        fair[name] = dict(answered=n, spectraiq_wrong=int((lab != y[i])[s].sum()), library_wrong_match_cutoff=int(bad[np.argsort(-so[:, -1])[:n]].sum()), library_wrong_margin_cutoff=int(bad[np.argsort(-(so[:, -1] - so[:, -2]))[:n]].sum()))
+        fair[name] = dict(answered=n, bandwise_wrong=int((lab != y[i])[s].sum()), library_wrong_match_cutoff=int(bad[np.argsort(-so[:, -1])[:n]].sum()), library_wrong_margin_cutoff=int(bad[np.argsort(-(so[:, -1] - so[:, -2]))[:n]].sum()))
     rep["equal_coverage"] = fair
     # --- what a naive random split would have claimed
     A = np.flatnonzero(known); a, b = train_test_split(A, test_size=.2, random_state=0, stratify=None); rep["naive_random_split_accuracy"] = (mk().fit(F[a], y[a]).predict(F[b]) == y[b]).mean()
@@ -89,7 +89,7 @@ def samples(out):
     """A few held-out spectra as example files."""
     d = pd.read_csv(find() / "frond_2021.csv.xz").set_index("sample_id"); (out / "samples").mkdir(exist_ok=True)
     c = sorted((k for k in d.columns if k.replace(".", "", 1).isdigit() and float(k) >= 676), key=float)
-    for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (rubber screen)"}.items():
+    for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (not in main model)"}.items():
         pd.DataFrame({"wavenumber": c, "transmittance": d.loc[i, c].to_numpy()}).to_csv(out / "samples" / f"{n}.csv", index=False)
 
 if __name__ == "__main__": build()

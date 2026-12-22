@@ -19,16 +19,29 @@ def passes_chemistry(label, A):
     if label == "PVC": return bump(1427) > .08 and bump(1254) > .08 and _h(c, 700, 6) < .98
     return True
 ROOT = Path(__file__).resolve().parent.parent
+def fetch_url(url, timeout=300):
+    """HTTPS download that also works on macOS python.org builds, which ship without CA certificates."""
+    import ssl, urllib.request
+    try:
+        import certifi; ctx = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        ctx = ssl.create_default_context()
+    req = urllib.request.Request(url, headers={"User-Agent": "Bandwise (+https://github.com/mikesab0/Bandwise)"})
+    return urllib.request.urlopen(req, timeout=timeout, context=ctx).read()
 def find():
     """Data folder. Downloads once from PyPI and unpacks only the spectra; nothing is installed."""
     d = ROOT / ".cache" / "ftir"
     if not (d / "frond_2021.csv.xz").exists():
-        with tempfile.TemporaryDirectory() as t:
-            subprocess.run([sys.executable, "-m", "pip", "download", "-q", "--no-deps", "-d", t, "xpectrass==0.0.4"], check=True)
-            d.mkdir(parents=True, exist_ok=True)
-            with zipfile.ZipFile(next(Path(t).glob("*.whl"))) as z:
-                for n in z.namelist():
-                    if n.endswith(".csv.xz"): (d / Path(n).name).write_bytes(z.read(n))
+        import io, json, urllib.request
+        meta = json.loads(fetch_url("https://pypi.org/pypi/xpectrass/0.0.4/json", 60))
+        whl = next(u for u in meta["urls"] if u["filename"].endswith(".whl"))
+        raw = fetch_url(whl["url"])
+        import hashlib
+        if hashlib.sha256(raw).hexdigest() != whl["digests"]["sha256"]: raise RuntimeError("xpectrass download failed its checksum")
+        d.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            for n in z.namelist():
+                if n.endswith(".csv.xz"): (d / Path(n).name).write_bytes(z.read(n))
     return d
 def load(root=None, with_audit=False):
     root = Path(root) if root else find(); X, M = [], []

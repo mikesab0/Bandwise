@@ -1,13 +1,14 @@
-# Hugging Face Spaces (Docker SDK) or any container host. The first start downloads open data and trains (~3 min).
+# Any container host. The first start downloads open data and trains (~3 min).
 FROM python:3.13-slim
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 RUN useradd -m app
-WORKDIR /home/app/spectraiq
+WORKDIR /home/app/bandwise
 COPY --chown=app requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=app requirements-dev.txt .
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt
 COPY --chown=app . .
 USER app
 # Build at image-build time so visitors never wait for training.
-RUN python -m spectraiq.train && python -m pytest -q
+RUN python -m bandwise.train && python -m pytest -q
 EXPOSE 7860
 CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
