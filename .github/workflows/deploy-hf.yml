@@ -1,0 +1,21 @@
+name: deploy to Hugging Face
+# Redeploys the public demo after every push to main (i.e. every merged PR), once tests pass.
+# Needs: repository secret HF_TOKEN (write token) and repository variable HF_SPACE (e.g. user/spectraiq).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  deploy:
+    if: ${{ vars.HF_SPACE != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install huggingface_hub==2.8.0
+      - name: Upload to Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: python deploy/push_space.py

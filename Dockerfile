@@ -10,4 +10,5 @@ USER app
 # Build at image-build time so visitors never wait for training.
 RUN python -m spectraiq.train && python -m pytest -q
 EXPOSE 7860
-CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false"]
+# XSRF protection is off because Hugging Face serves the app inside an iframe, where it blocks file uploads.
+CMD ["streamlit", "run", "app.py", "--server.port=7860", "--server.address=0.0.0.0", "--server.headless=true", "--browser.gatherUsageStats=false", "--server.enableXsrfProtection=false"]
