@@ -17,9 +17,10 @@
 
 ## Rubber screen (not part of the model above)
 - **What:** cosine match against 9 Primpke 2018 ATR rubber spectra (NBR 2, silicone 2, EPDM 2, SBR 1, neoprene 1, SIS 1) on the model's derivative features.
-- **Cutoff:** 0.921, set so that 1% of the non-rubber dev library would be flagged. No rubber spectra were used to set it.
+- **Cutoff:** 0.924, set so that 1% of the non-rubber dev library would be flagged. No rubber spectra were used to set it. References come from the original 2 cm⁻¹ supplementary data (earlier builds used Open Specy's 6 cm⁻¹ copies, cutoff 0.921).
 - **Shown only** when the main model is not sure, or answers "Rubber (filled)" or "Other material". Always labeled an unvalidated suggestion.
-- **Checks:** one silicone spectrum from another lab (FLOPP-e SR_1) was suggested as silicone at 0.922, just above the cutoff. That is n = 1; it is not a validation.
+- **Checks:** one silicone spectrum from another lab (FLOPP-e SR_1): closest reference is silicone, all 5 bands found, match 0.921, just **below** the cutoff, so no suggestion is shown. n = 1; the cutoff was not adjusted to pass it.
+- **Suspected cause:** the non-rubber dev library used to set the cutoff appears to contain silicone filed as Kedzierski "Other material" (match 0.936 to FLOPP-e SR_1). If those are confirmed as silicone and relabeled, the cutoff should be recomputed.
 - **Band assignments** for rubbers are cited (Socrates 2001; Launer & Arkles 2013) and pending review by a chemist.
 - **Excluded:** Cowger et al. plate-reader rubber spectra, which failed visual inspection (see DATA_LICENSES.md).
 

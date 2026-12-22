@@ -8,7 +8,7 @@ def go(n):
     x, y, k = read_file(n + ".csv", (ROOT / "build" / "samples" / f"{n}.csv").read_bytes()); return x, y, k
 @pytest.mark.parametrize("n,l", [("PET", "PET"), ("Nylon", "Nylon (PA)"), ("EVA", "EVA")])
 def test_known(n, l): assert identify(to_grid(*go(n)), B)["label"] == l
-def test_never_taught_is_not_sure(): assert not identify(to_grid(*go("Silicone rubber (rubber screen)")), B)["sure"]
+def test_never_taught_is_not_sure(): assert not identify(to_grid(*go("Silicone rubber (not in main model)")), B)["sure"]
 def test_absorbance_and_transmittance_agree():
     x, y, _ = go("PET"); a = to_grid(x, -np.log10(np.clip(y, .5, None) / 100)); assert identify(a, B)["label"] == "PET"
 def test_order_does_not_matter():
@@ -43,5 +43,5 @@ def test_spa_rejects_other_files():
 @pytest.mark.skipif("rub_F" not in B, reason="rubber screen not built")
 def test_rubber_screen():
     from spectraiq.rubber import screen
-    assert screen(to_grid(*go("Silicone rubber (rubber screen)")), B)["label"] == "Silicone rubber"
+    assert screen(to_grid(*go("Silicone rubber (not in main model)")), B)["label"] == "Silicone rubber"
     assert not screen(to_grid(*go("PET")), B)["passed"]

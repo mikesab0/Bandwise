@@ -4,7 +4,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf 
 RUN useradd -m app
 WORKDIR /home/app/spectraiq
 COPY --chown=app requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY --chown=app requirements-dev.txt .
+RUN pip install --no-cache-dir -r requirements.txt -r requirements-dev.txt
 COPY --chown=app . .
 USER app
 # Build at image-build time so visitors never wait for training.

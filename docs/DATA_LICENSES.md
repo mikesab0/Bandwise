@@ -18,7 +18,7 @@ Checked 2026-12-21. This is a good-faith summary, not legal advice. Re-check bef
 | De Frond et al. 2021, FLOPP | Training | 186 | CC BY-NC 4.0 | ❌ | ACS Figshare supplement [17070065](https://acs.figshare.com/articles/dataset/_ATR-FTIR_Spectral_Libraries_of_Plastic_Particles_FLOPP_and_FLOPP-e_for_the_Analysis_of_Microplastics/17070065/1) is CC BY-NC 4.0. The lab's read-me states no other terms. |
 | De Frond et al. 2021, FLOPP-e | Sealed test | 195 | CC BY-NC 4.0 | ❌ | Same as FLOPP. |
 | Jung et al. 2018, *Mar. Pollut. Bull.* 127:704 | Sealed test | 800 | Not stated | ❓ treat as no | No data repository or license found. Co-authored by NOAA/NIST/USGS staff; ask whether a public-domain release exists. |
-| Primpke et al. 2018, *Anal. Bioanal. Chem.* 410:5131 | Rubber references (9) | 9 used | CC BY 4.0 | ✅ with attribution | Article and ESM are CC BY 4.0 ([PMC6113679](https://pmc.ncbi.nlm.nih.gov/articles/PMC6113679/)). Retrieved through the Open Specy library, pinned version `LMOcxnkXhqXG_vVdXLY33smJXI9jtMK1` (2026-10-21). |
+| Primpke et al. 2018, *Anal. Bioanal. Chem.* 410:5131 | Rubber references (9) | 9 used | CC BY 4.0 | ✅ with attribution | Article and ESM are CC BY 4.0 ([PMC6113679](https://pmc.ncbi.nlm.nih.gov/articles/PMC6113679/)). Downloaded from the publisher's ESM 2 spreadsheet (IDs in `rubber_refs.csv`); identical to the copies first found in the Open Specy library. |
 | Cowger et al. 2024 (plate reader) | **Excluded** | 0 used | CC BY-NC 4.0 ("other-nc") | ❌ | Zenodo [7772572](https://zenodo.org/record/7772572). Excluded on quality, see below. |
 
 The four original datasets are fetched through the `xpectrass` PyPI package (v0.0.4). The package code is MIT, but that does not change the license of the data it carries.

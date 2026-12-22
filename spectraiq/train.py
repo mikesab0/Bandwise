@@ -43,7 +43,7 @@ def build():
     rubber_rep = None
     try:
         sr = np.flatnonzero(m.sample_id == "FLOPP-e_SR_1")
-        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "openspecy", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
+        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "rubber", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
         bundle.update({k: v for k, v in b.items() if k.startswith("rub_")})
         print("rubber screen:", json.dumps(rubber_rep))
     except Exception as e:
@@ -79,7 +79,7 @@ def samples(out):
     """A few held-out spectra as example files."""
     d = pd.read_csv(find() / "frond_2021.csv.xz").set_index("sample_id"); (out / "samples").mkdir(exist_ok=True)
     c = sorted((k for k in d.columns if k.replace(".", "", 1).isdigit() and float(k) >= 676), key=float)
-    for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (rubber screen)"}.items():
+    for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (not in main model)"}.items():
         pd.DataFrame({"wavenumber": c, "transmittance": d.loc[i, c].to_numpy()}).to_csv(out / "samples" / f"{n}.csv", index=False)
 
 if __name__ == "__main__": build()

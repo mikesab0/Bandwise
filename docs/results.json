@@ -68,15 +68,15 @@
    "SBR": 1,
    "Styrene-isoprene (SIS)": 1
   },
-  "cutoff": 0.921,
+  "cutoff": 0.924,
   "dev_nonrubber_flagged": 0.0105,
   "checks": [
    {
     "spectrum": "FLOPP-e_SR_1 (other lab)",
     "true_label": "Silicone rubber",
     "suggested": "Silicone rubber",
-    "match": 0.922,
-    "passed": true
+    "match": 0.921,
+    "passed": false
    }
   ],
   "validated": false,

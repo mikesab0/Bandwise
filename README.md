@@ -33,7 +33,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-The first run downloads open spectra (about 54 MB, plus a 240 MB library it trims to 50 rubber spectra and deletes) and trains the model in a few minutes. On a Mac you can instead run `bash start.sh`.
+The first run downloads open spectra (about 63 MB, including 9 rubber references from the original publication) and trains the model in under a minute. On a Mac you can instead run `bash start.sh`.
 
 Upload Thermo OMNIC `.spa`, a CSV/TXT with wavenumber and intensity columns, or uncompressed JCAMP-DX. Drop in many files at once for a batch table, and download results as CSV or a PDF report.
 
@@ -45,7 +45,7 @@ In the Villegas-Camacho 2024 (C4) dataset, a model trained only on other labs ca
 
 ## Rubbers: screened, not identified
 
-Labs care most about rubbers, but open rubber FTIR data is scarce. After license and quality checks, only 9 usable spectra exist across 6 rubbers (NBR, silicone, EPDM, SBR, neoprene, SIS), and none for FKM, butyl or PU foam. That is too few to train or test honestly, so SpectraIQ runs a **rubber reference screen**: if the main model has no confident answer, it compares the spectrum with those references and checks cited bands, and shows the result as an *unvalidated suggestion*. On the one rubber spectrum available from another lab (FLOPP-e silicone), it suggests silicone with all 5 bands found.
+Labs care most about rubbers, but open rubber FTIR data is scarce. After license and quality checks, only 9 usable spectra exist across 6 rubbers (NBR, silicone, EPDM, SBR, neoprene, SIS), and none for FKM, butyl or PU foam. That is too few to train or test honestly, so SpectraIQ runs a **rubber reference screen**: if the main model has no confident answer, it compares the spectrum with those references and checks cited bands, and shows the result as an *unvalidated suggestion*. On the one rubber spectrum available from another lab (FLOPP-e silicone), the closest reference is silicone with all 5 bands found, but its match (0.921) sits just below the cutoff (0.924), so the screen stays silent. The cutoff is not adjusted to rescue it; see the model card.
 
 A second data problem turned up: in the Cowger et al. plate-reader library, spectra labeled silicone rubber have none of silicone's Si–CH₃ (1258 cm⁻¹) or Si–O–Si (1010–1090 cm⁻¹) bands, and most nitrile and natural rubber spectra are featureless. They were excluded. See [docs/DATA_LICENSES.md](docs/DATA_LICENSES.md).
 
