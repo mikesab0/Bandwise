@@ -40,6 +40,24 @@ B, R = bundle(), results()
 TP, TM = B["t_prob"], B["t_match"]
 SAMPLES = sorted((HERE / "build" / "samples").glob("*.csv"))
 
+@st.cache_data
+def tiers():
+    """Validated = at least 15 spectra from labs never used in training, and at least 90% right when it answered."""
+    t = pd.read_csv(HERE / "docs" / "results_by_material.csv").groupby("material")[["n", "answered", "answered_correct"]].sum()
+    out = {}
+    for c in R["classes"]:
+        n, a, ok = (t.loc[c] if c in t.index else (0, 0, 0))
+        out[c] = ("Validated", n, ok / a if a else None) if n >= 15 and a and ok / a >= .9 else ("Limited evidence", n, ok / a if a else None)
+    for c in sorted(set(B.get("rub_y", []))): out[c] = ("Screened only", 0, None)
+    return out
+TIER = tiers()
+TIER_STYLE = {"Validated": ("#15803d", "#f0fdf4", "✓"), "Limited evidence": ("#b45309", "#fffbeb", "◐"), "Screened only": ("#6b7280", "#f3f4f6", "○")}
+def tier_chip(label):
+    t = TIER.get(label)
+    if not t: return ""
+    col, bg, ic = TIER_STYLE[t[0]]
+    return f'<span class="chip" style="color:{col};background:{bg};border-color:{col}33">{ic} {t[0]}</span>'
+
 def analyze(name, raw, kind="auto"):
     x, y, k = read_file(name, raw); A = to_grid(x, y, k if kind == "auto" else kind)
     out = identify(A, B); c0 = out["candidates"][0]; rb = screen(A, B)
@@ -83,14 +101,17 @@ def detail(r, key=""):
         cls, kicker, title = "ok", "Identified", out["label"]
         why = f"Both checks passed, and {found} of {len(ev)} expected {c0['label']} bands are present." if ev else "Both checks passed."
     else:
-        cls, kicker, title = "unsure", "Not sure", f"Closest is {c0['label']}"
+        cls, kicker = "unsure", "Not sure"
+        title = f"Possibly {r['rubber']['label']}" if r["rubber"] else f"Closest is {c0['label']}"
         fails = ([] if p_ok else ["the model isn't confident enough"]) + ([] if m_ok else ["no reference spectrum matches closely"])
         why = "The evidence is too weak to call it: " + " and ".join(fails) + ". It may be a material SpectraIQ wasn't taught, a blend, or a degraded sample."
+        if r["rubber"]: why = f"The main model's closest class is {c0['label']}, but the evidence is too weak. The rubber screen below suggests {r['rubber']['label']}."
     chip = lambda ok, label, v, t: f'<span class="chip"><b class="{"pass" if ok else "fail"}">{"✓" if ok else "✗"}</b> {label} {v:.2f} <span style="color:#9ca3af">(needs {t:.2f})</span></span>'
     st.markdown(f'<div class="verdict {cls}"><div class="kicker">{kicker}</div><div class="name">{title}</div>'
                 f'<div class="why">{why}</div><div class="checks">{chip(p_ok, "Model score", c0["prob"], TP)}'
                 f'{chip(m_ok, "Library match", c0["match"], TM)}'
-                + (f'<span class="chip">{found} / {len(ev)} bands found</span>' if ev else "") + '</div></div>', unsafe_allow_html=True)
+                + (f'<span class="chip">{found} / {len(ev)} bands found</span>' if ev else "")
+                + tier_chip(r["rubber"]["label"] if (r["rubber"] and not out["sure"]) else c0["label"]) + '</div></div>', unsafe_allow_html=True)
     rb = r["rubber"]
     if rb:
         rf = sum(e[2] for e in r["rub_ev"])
@@ -135,7 +156,7 @@ def downloads(rs, stem):
     c1.download_button("⬇ CSV", pd.DataFrame(rows).to_csv(index=False), f"spectraiq_{stem}.csv", "text/csv", width="stretch")
     c2.download_button("⬇ PDF report", build_pdf(rs, (TP, TM)), f"spectraiq_{stem}.pdf", "application/pdf", width="stretch")
 
-st.markdown('<div class="siq-head"><h1>🔬 SpectraIQ</h1><p>Identifies polymers from FTIR spectra, shows the peaks behind '
+st.markdown('<div class="siq-head"><h1>🔬 SpectraIQ <span style="font-size:.8rem;vertical-align:middle;background:#ecfeff;color:#0f766e;border:1px solid #99f6e4;border-radius:999px;padding:.15rem .55rem;font-weight:600">Research preview</span></h1><p>Identifies polymers from FTIR spectra, shows the peaks behind '
             'the answer, and says when it isn\'t sure.</p></div>', unsafe_allow_html=True)
 tab, acc, data, how = st.tabs(["Identify", "How accurate is it?", "Data & licenses", "How it works"])
 
@@ -151,6 +172,16 @@ with tab:
                 kind = st.radio("Y-axis", ["auto", "absorbance", "transmittance"], horizontal=True)
                 st.caption("Thermo OMNIC .spa, two-column CSV/TXT (wavenumber, intensity) or uncompressed JCAMP-DX. "
                            "Upload several files at once for a batch table and report. Needs roughly 700–3100 cm⁻¹; ATR spectra work best.")
+        with st.container(border=True):
+            st.markdown("**What it can identify**")
+            for tier in TIER_STYLE:
+                names = [k for k, v in TIER.items() if v[0] == tier]
+                if not names: continue
+                col, bg, ic = TIER_STYLE[tier]
+                st.markdown(f'<div style="margin:.35rem 0 .1rem;font-size:.8rem;font-weight:600;color:{col}">{ic} {tier.upper()}</div>'
+                            f'<div style="font-size:.85rem;color:#374151">{", ".join(names)}</div>', unsafe_allow_html=True)
+            st.caption("Validated: 15+ spectra from labs never used in training, ≥90% right when it answered. "
+                       "Limited: trained, too few independent test spectra to prove accuracy. Screened: unvalidated suggestions.")
     files = [(u.name, u.getvalue()) for u in ups] if ups else [(pick + ".csv", (HERE / "build" / "samples" / f"{pick}.csv").read_bytes())]
     rs, errs = [], []
     for n, raw in files:
