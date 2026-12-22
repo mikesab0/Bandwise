@@ -11,10 +11,11 @@ mk = lambda: LogisticRegression(C=.01, class_weight="balanced", max_iter=3000)
 def score(mod, LF, Ly, F):
     p = mod.predict_proba(F); lab = mod.classes_[p.argmax(1)]; C = F @ LF.T / F.shape[1]
     return lab, p.max(1), np.array([C[i, Ly == l].max() for i, l in enumerate(lab)])
+def log(*a): print("[build]", *a, flush=True)
 def build():
-    out = ROOT / "build"; out.mkdir(exist_ok=True)
+    out = ROOT / "build"; out.mkdir(exist_ok=True); log("loading open datasets")
     X, m, audit = load(with_audit=True); audit.drop(columns=["env"]).to_csv(out / "label_audit.csv", index=False); F = features(X, DERIV, WIN); y = m.label.to_numpy(object)
-    known = m.label.notna().to_numpy(); dev = (m.split == "dev").to_numpy(); D = np.flatnonzero(dev & known)
+    log(f"loaded {len(m)} spectra; fitting dev models"); known = m.label.notna().to_numpy(); dev = (m.split == "dev").to_numpy(); D = np.flatnonzero(dev & known)
     # --- cutoffs: every dev spectrum is predicted by a model that has not seen its lab (or its fold, if one lab only)
     R = pd.DataFrame(index=D, columns=["p", "prob", "match"])
     for a, b in StratifiedKFold(5, shuffle=True, random_state=0).split(D, y[D]):
@@ -24,11 +25,11 @@ def build():
         R.loc[te] = np.array(score(mk().fit(F[tr], y[tr]), F[tr], y[tr], F[te]), object).T
     R["ok"] = R.p.to_numpy() == y[D]; R = R.astype({"prob": float, "match": float})
     # unknowns: hide each "other" group in turn, retrain, and see whether it gets a confident named answer
-    U = []
+    log("dev predictions done; unknown-material checks"); U = []
     for g in ["M1", "M2", "U2", "PEL", "CE"]:
         te = D[m.type[D] == g]; tr = D[m.type[D] != g]; U.append(np.array(score(mk().fit(F[tr], y[tr]), F[tr], y[tr], F[te]), object).T)
     U = np.vstack(U); un, up, um = U[:, 0] != OTHER, U[:, 1].astype(float), U[:, 2].astype(float)
-    model = mk().fit(F[D], y[D]); best = None
+    log("fitting final model"); model = mk().fit(F[D], y[D]); best = None
     print("dev accuracy with every answer accepted:", round(R.ok.mean(), 3), "| unknowns given a named answer:", round(un.mean(), 3))
     for tp in np.arange(.2, .96, .02):
         for tm in np.arange(.5, .97, .02):
@@ -48,7 +49,7 @@ def build():
         print("rubber screen:", json.dumps(rubber_rep))
     except Exception as e:
         print("rubber screen skipped:", e)
-    joblib.dump(bundle, out / "model.joblib", compress=3)
+    joblib.dump(bundle, out / "model.joblib", compress=3); log("model saved; scoring sealed tests")
     # --- sealed tests
     rep = dict(train_n=int(len(D)), classes=sorted(set(y[D])), cutoffs=[tp, tm]); rows = []
     for name, k in {"New lab (Jung 2018)": m.study == "jung", "Weathered particles (FLOPP-e)": m.env}.items():
