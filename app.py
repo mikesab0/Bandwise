@@ -24,6 +24,15 @@ st.markdown("""<style>
 .chip b.pass {color: #15803d} .chip b.fail {color: #b91c1c}
 .rubber {border-radius: .8rem; padding: .9rem 1.1rem; border: 1px dashed #f59e0b; background: #fffdf5; margin: .2rem 0 .8rem}
 .rubber .t {font-weight: 600; color: #92400e} .rubber .s {color: #4b5563; font-size: .88rem; margin-top: .2rem}
+[data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu {display: none !important}
+.bw-head {display: flex; align-items: center; gap: .7rem}
+.bw-head .word {font-size: 2.1rem; font-weight: 750; letter-spacing: -.02em; color: #0f172a; line-height: 1}
+.bw-pill {font-size: .75rem; background: #ecfeff; color: #0f766e; border: 1px solid #99f6e4; border-radius: 999px; padding: .15rem .55rem; font-weight: 600}
+.bw-sub {color: #475569; margin: .45rem 0 .9rem; font-size: 1.02rem}
+.bw-stats {display: flex; gap: .7rem; flex-wrap: wrap; margin-bottom: .4rem}
+.bw-stat {background: #fff; border: 1px solid #e2e8f0; border-radius: .7rem; padding: .55rem .85rem; min-width: 170px}
+.bw-stat b {display: block; font-size: 1.35rem; color: #0f766e; line-height: 1.15}
+.bw-stat span {font-size: .8rem; color: #64748b}
 </style>""", unsafe_allow_html=True)
 
 @st.cache_resource(show_spinner=False)
@@ -83,6 +92,12 @@ def spectrum_figure(r, show_ref, use_rubber=False):
         ref, lab = (r["rub_ref"], f"{r['rubber']['label']} reference (Primpke 2018)") if use_rubber else (r["ref"], r["ref_label"])
         f.add_scatter(x=GRID, y=np.where(KEEP, clean(ref), np.nan) - 1.1, name=lab, line=dict(width=1.3, color=GRAY),
                       hovertemplate="%{x:.0f} cm⁻¹<extra>reference</extra>")
+    gap = ~KEEP & (GRID >= 680) & (GRID <= 3600); edges = np.flatnonzero(np.diff(np.r_[0, gap.astype(int), 0]))
+    for a, z in zip(edges[::2], edges[1::2] - 1):
+        if z - a < 3: continue
+        f.add_vrect(x0=GRID[a], x1=GRID[z], fillcolor="#f8fafc", opacity=1, line_width=0, layer="below")
+        f.add_annotation(x=(GRID[a] + GRID[z]) / 2, y=0.02, yref="paper", text="skipped",
+                         showarrow=False, font=dict(size=10, color="#94a3b8"))
     for b, why_b, hit, at in ev:
         xb = at if hit else b
         f.add_vrect(x0=xb - 6, x1=xb + 6, fillcolor=GREEN if hit else "#ef4444", opacity=.12 if hit else .07, line_width=0)
@@ -123,7 +138,7 @@ def detail(r, key=""):
     show_ref = c1.toggle("Overlay closest reference", value=True, key=f"ref{key}")
     use_rb = c2.toggle("Show rubber bands", value=False, key=f"rb{key}") if rb else False
     st.plotly_chart(spectrum_figure(r, show_ref, use_rb), width="stretch", config={"displaylogo": False}, key=f"fig{key}")
-    st.caption("Green bands: expected peaks that were found. Red: expected but missing. Hover a label for the vibration.")
+    st.caption("Green bands: expected peaks that were found. Red: expected but missing. Gray: regions skipped (CO₂ and diamond-ATR noise). Hover a label for the vibration.")
     a, b = st.columns([1, 1.4], gap="large")
     with a:
         st.markdown("**Top candidates**")
@@ -156,8 +171,12 @@ def downloads(rs, stem):
     c1.download_button("⬇ CSV", pd.DataFrame(rows).to_csv(index=False), f"bandwise_{stem}.csv", "text/csv", width="stretch")
     c2.download_button("⬇ PDF report", build_pdf(rs, (TP, TM)), f"bandwise_{stem}.pdf", "application/pdf", width="stretch")
 
-st.markdown('<div class="siq-head"><h1>🔬 Bandwise <span style="font-size:.8rem;vertical-align:middle;background:#ecfeff;color:#0f766e;border:1px solid #99f6e4;border-radius:999px;padding:.15rem .55rem;font-weight:600">Research preview</span></h1><p>Identifies polymers from FTIR spectra, shows the peaks behind '
-            'the answer, and says when it isn\'t sure.</p></div>', unsafe_allow_html=True)
+J, E = R["New lab (Jung 2018)"], R["Weathered particles (FLOPP-e)"]
+st.markdown('<div class="bw-head"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0f766e"/><polyline points="5,29 11,29 14,27 17,11 20,27 23,24 26,15 29,28 35,28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="word">Bandwise</span><span class="bw-pill">Research preview</span></div>'
+            '<p class="bw-sub">Identifies polymers from FTIR spectra, shows the peaks behind each answer, and says "not sure" instead of guessing.</p>'
+            f'<div class="bw-stats"><div class="bw-stat"><b>{J["accuracy_when_answered"]:.1%}</b><span>right when it answers, {J["n"]} spectra from a lab it never trained on</span></div>'
+            f'<div class="bw-stat"><b>{E["accuracy_when_answered"]:.1%}</b><span>right when it answers on weathered microplastics</span></div>'
+            f'<div class="bw-stat"><b>Every answer</b><span>shows which expected peaks were found or missing</span></div></div>', unsafe_allow_html=True)
 tab, acc, data, how = st.tabs(["Identify", "How accurate is it?", "Data & licenses", "How it works"])
 
 # ---------------------------------------------------------------- Identify
@@ -167,7 +186,8 @@ with tab:
         with st.container(border=True):
             st.markdown("**Add spectra**")
             ups = st.file_uploader("Upload", type=["csv", "txt", "jdx", "dx", "spa"], accept_multiple_files=True, label_visibility="collapsed")
-            pick = st.selectbox("Or try a sample", [s.stem for s in SAMPLES], disabled=bool(ups))
+            names = [s.stem for s in SAMPLES]
+            pick = st.selectbox("Or try a sample", names, index=names.index("PET") if "PET" in names else 0, disabled=bool(ups))
             with st.expander("Options and file formats"):
                 kind = st.radio("Y-axis", ["auto", "absorbance", "transmittance"], horizontal=True)
                 st.caption("Thermo OMNIC .spa, two-column CSV/TXT (wavenumber, intensity) or uncompressed JCAMP-DX. "
