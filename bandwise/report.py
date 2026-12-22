@@ -22,7 +22,7 @@ def build_pdf(results, cutoffs, version=""):
         # --- summary
         fig = plt.figure(figsize=(8.27, 11.69)); fig.text(.07, .95, "Bandwise report", size=20, weight="bold")
         fig.text(.07, .925, f"{len(results)} spectra · generated {now} {version}", size=9, color="#6b7280")
-        fig.text(.07, .9, f"Answers only when model score ≥ {cutoffs[0]:.2f} and library match ≥ {cutoffs[1]:.2f}. "
+        fig.text(.07, .9, f"Answers only when the top model score beats the runner-up by ≥ {cutoffs[0]:.2f} and ≥ {cutoffs[1]:.0%} of expected bands are found. "
                           "Scores rank candidates; they are not probabilities.", size=8, color="#6b7280")
         rows = []
         for r in results:
@@ -44,7 +44,8 @@ def build_pdf(results, cutoffs, version=""):
             fig = plt.figure(figsize=(8.27, 11.69))
             fig.text(.07, .95, r["name"], size=13, weight="bold"); fig.text(.07, .92, kind.upper(), size=8, color=col, weight="bold")
             fig.text(.07, .895, v, size=17, weight="bold", color="#111827")
-            fig.text(.07, .87, f"Model score {c0['prob']:.2f} (needs {cutoffs[0]:.2f}) · Library match {c0['match']:.2f} (needs {cutoffs[1]:.2f})", size=8.5, color="#374151")
+            bf = o.get("bands_found"); bt = "no band list" if bf is None else f"{bf:.0%} (needs {cutoffs[1]:.0%})"
+            fig.text(.07, .87, f"Margin {o['margin']:.2f} (needs {cutoffs[0]:.2f}) · Bands found {bt} · Library match {c0['match']:.2f} (shown, not used)", size=8.5, color="#374151")
             ax = fig.add_axes([.08, .5, .86, .33])
             ax.plot(GRID, np.where(KEEP, clean(r["A"]), np.nan), color=BLUE, lw=1.1, label="Spectrum")
             if r.get("ref") is not None:

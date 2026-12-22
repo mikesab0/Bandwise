@@ -9,9 +9,10 @@
 ## Known failures
 - **Mostly PE and PP.** They are 862 of the 948 named test spectra.
 - **No test coverage:** PLA, acrylic, filled rubber and PE/PP blend have no named test spectra. ABS and polycarbonate have one each.
-- **Unfamiliar materials:** it stayed silent on 17 of 47 spectra outside the test labels. 39 of those are Jung's "Mixture" group, 30 of which it called PE/PP blend.
-- **Weathered PE:** it answered only 12 of 49.
+- **Unfamiliar materials:** it stayed silent on 22 of 47 spectra outside the test labels (17 with the earlier rule). 39 of those are Jung's "Mixture" group; it called 30 of them PE/PP blend and answered confidently on 22.
+- **Weathered PE:** it answered only 14 of 49.
 - **HDPE and LDPE** are not separated.
+- **No library-match floor.** The margin rule does not use the library match. On a re-score of the (already seen) Jung test, one PE spectrum was confidently called "Other material" with margin 0.85 but library match only 0.24. "Other material" has no band list, so the band check cannot catch it. A dev-only follow-up is queued.
 
 - **Acrylic is acrylic fiber (PAN).** The class comes from fibers with a nitrile band. A PMMA fiber from FLOPP-e (not a test label) was called "Acrylic" with high confidence, so treat "Acrylic" as polyacrylonitrile-type fiber, not PMMA.
 
@@ -33,5 +34,8 @@
 ## Licenses
 FLOPP and FLOPP-e are CC BY-NC 4.0; Kedzierski 2019 and Jung 2018 state no license; Villegas-Camacho 2024 and Primpke 2018 are CC BY 4.0. The model is for non-commercial use. See DATA_LICENSES.md.
 
+## Decision rule
+Since 2026-12-22: answer only when the top1–top2 model-score margin is at least the cutoff (0.42, chosen in `train.py` on leave-one-lab-out dev predictions with the existing objective: right answers − 3 × wrong answers − 0.5 × unknowns named) **and**, for classes with a band list, at least 70% of the expected bands are found (`core.MIN_BANDS`, from experiments E1/E6). On dev this answered 84.8% with 11 wrong answers, versus 85.0% and 24 wrong for the earlier rule (model score ≥ 0.62 and library match ≥ 0.82); unknowns named were 10% under both.
+
 ## Test discipline
-The model and cutoffs were fixed on training data before the tests were scored. The same-coverage comparison was added afterward. **These tests have now been seen**, so future improvements need new test data to support new claims.
+The model and cutoffs were fixed on training data before the tests were scored. On 2026-12-22 the tests were **re-scored** under the margin rule; that re-score is not a new claim, because the tests had already been seen. The same-coverage comparison was added afterward. **These tests have now been seen**, so future improvements need new test data to support new claims.

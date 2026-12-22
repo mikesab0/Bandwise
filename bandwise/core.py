@@ -81,16 +81,30 @@ def explain(A, label, tol=12):
         rows.append((b, why, bool(hit), float(px[d.argmin()]) if hit else None))
     return rows
 
+MIN_BANDS = 0.7   # share of a class's expected bands that must be found (experiments/RESULTS.md, E1 and E6)
+
+def band_fraction(A, label):
+    """Share of `label`'s expected bands found in A, or None if the class has no band list."""
+    ev = explain(A, label)
+    return float(np.mean([e[2] for e in ev])) if ev else None
+
 def identify(A, bundle, top=3):
+    """Answer only when the top1-top2 model-score margin clears the dev-chosen cutoff and, for classes
+    with a band list, at least MIN_BANDS of the expected bands are present. Library match is always reported."""
     F = features(A, bundle["deriv"], bundle["win"])
     p = bundle["model"].predict_proba(F)[0]; cls = bundle["model"].classes_
     corr = (F @ bundle["lib_F"].T)[0] / F.shape[1]
-    o = np.argsort(p)[::-1][:top]
+    o = np.argsort(p)[::-1]
     cands = [dict(label=str(cls[i]), prob=float(p[i]),
-                  match=float(corr[bundle["lib_y"] == cls[i]].max())) for i in o]
+                  match=float(corr[bundle["lib_y"] == cls[i]].max())) for i in o[:top]]
     best = cands[0]
-    sure = best["prob"] >= bundle["t_prob"] and best["match"] >= bundle["t_match"]
-    return dict(label=best["label"] if sure else "Not sure", sure=bool(sure), candidates=cands)
+    margin = float(p[o[0]] - p[o[1]]) if len(o) > 1 else float(p[o[0]])
+    bands = band_fraction(A, best["label"])
+    margin_ok = margin >= bundle["t_margin"]
+    bands_ok = bands is None or bands >= bundle.get("min_bands", MIN_BANDS)
+    sure = margin_ok and bands_ok
+    return dict(label=best["label"] if sure else "Not sure", sure=bool(sure), candidates=cands,
+                margin=margin, margin_ok=bool(margin_ok), bands_found=bands, bands_ok=bool(bands_ok))
 
 def read_file(name, raw):
     """Two-column CSV/TXT, simple JCAMP-DX or Thermo OMNIC .spa. Returns x, y, kind."""
