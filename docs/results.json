@@ -46,13 +46,13 @@
  "equal_coverage": {
   "New lab (Jung 2018)": {
    "answered": 671,
-   "spectraiq_wrong": 1,
+   "bandwise_wrong": 1,
    "library_wrong_match_cutoff": 4,
    "library_wrong_margin_cutoff": 3
   },
   "Weathered particles (FLOPP-e)": {
    "answered": 137,
-   "spectraiq_wrong": 3,
+   "bandwise_wrong": 3,
    "library_wrong_match_cutoff": 5,
    "library_wrong_margin_cutoff": 3
   }

@@ -16,8 +16,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.svm import SVC
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import balanced_accuracy_score as bal
-from spectraiq.data import load, OTHER
-from spectraiq.core import features, explain, GRID, BANDS
+from bandwise.data import load, OTHER
+from bandwise.core import features, explain, GRID, BANDS
 
 T0 = time.time()
 X, m = load()
@@ -81,7 +81,7 @@ cur = (L0.prob >= .62) & (L0.match >= .82); cu = (U0.prob >= .62) & (U0.match >=
 base["current_rule"] = dict(answered=float(cur.mean()), right_when_answered=float(L0.ok[cur].mean()),
                             wrong_answers=int((cur & ~L0.ok).sum()), unknowns_named=float(cu.mean()))
 out["baseline"] = base; print("baseline", base, f"{time.time()-T0:.0f}s", flush=True)
-md.append(f"# SpectraIQ training experiments\n\nDev data only ({len(y)} spectra, 3 labs). Sealed tests untouched.\n"
+md.append(f"# Bandwise training experiments\n\nDev data only ({len(y)} spectra, 3 labs). Sealed tests untouched.\n"
           f"LOLO = leave-one-lab-out. Selective metrics at {COVER:.0%} coverage unless noted.\n\n"
           f"## Baseline (production: 1st derivative, window 9, logistic C=0.01)\n\n"
           f"- LOLO balanced accuracy, forced to answer: **{base['lolo_balanced']:.3f}** (plain accuracy {base['lolo_accuracy']:.3f})\n"

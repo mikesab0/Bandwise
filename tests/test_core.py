@@ -1,8 +1,8 @@
 import joblib, numpy as np, pytest
 from pathlib import Path
-from spectraiq.core import *
+from bandwise.core import *
 import json
-from spectraiq.data import ROOT
+from bandwise.data import ROOT
 B = joblib.load(ROOT / "build" / "model.joblib")
 def go(n):
     x, y, k = read_file(n + ".csv", (ROOT / "build" / "samples" / f"{n}.csv").read_bytes()); return x, y, k
@@ -42,6 +42,6 @@ def test_spa_rejects_other_files():
     with pytest.raises(ValueError): read_file("a.spa", b"not a spectrum" * 50)
 @pytest.mark.skipif("rub_F" not in B, reason="rubber screen not built")
 def test_rubber_screen():
-    from spectraiq.rubber import screen
+    from bandwise.rubber import screen
     assert screen(to_grid(*go("Silicone rubber (not in main model)")), B)["label"] == "Silicone rubber"
     assert not screen(to_grid(*go("PET")), B)["passed"]

@@ -1,14 +1,14 @@
-# SpectraIQ
+# Bandwise
 
 **Identifies polymers from FTIR spectra, shows the peaks behind each answer, and says "not sure" when the evidence is weak.**
 
-**[Try the live demo →](https://spectraiq.streamlit.app)** &nbsp; [![tests](https://github.com/mikesab0/SpectraIQ/actions/workflows/test.yml/badge.svg)](https://github.com/mikesab0/SpectraIQ/actions/workflows/test.yml)
+**[Try the live demo →](https://bandwise.streamlit.app)** &nbsp; [![tests](https://github.com/mikesab0/Bandwise/actions/workflows/test.yml/badge.svg)](https://github.com/mikesab0/Bandwise/actions/workflows/test.yml)
 
-![SpectraIQ identifying a PET fragment from another lab: verdict, checks, and the bands behind the answer](docs/screenshot.png)
+![Bandwise identifying a PET fragment from another lab: verdict, checks, and the bands behind the answer](docs/screenshot.png)
 
 No spectrum handy? Pick a sample in the app, or download a Thermo `.spa` file from the [FLOPP-e library](https://acs.figshare.com/articles/dataset/_ATR-FTIR_Spectral_Libraries_of_Plastic_Particles_FLOPP_and_FLOPP-e_for_the_Analysis_of_Microplastics/17070065/1) and drop it in.
 
-A wrong material ID can derail a failure analysis. A plain library search still returns a top hit for a material it has never seen. SpectraIQ is built to hold back instead.
+A wrong material ID can derail a failure analysis. A plain library search still returns a top hit for a material it has never seen. Bandwise is built to hold back instead.
 
 ## Results
 
@@ -21,13 +21,13 @@ Tested on spectra kept out of training, including a lab the model never saw.
 
 **Against plain library matching**
 
-| | SpectraIQ | Library match |
+| | Bandwise | Library match |
 |---|---|---|
 | Mistakes when both answer the same number (808) | **4** | 6 to 9, depending on its cutoff |
 | Accuracy when forced to answer everything, different lab | 98.3% | **98.9%** |
 | Accuracy when forced to answer everything, weathered | 92.7% | **95.3%** |
 
-SpectraIQ is better at knowing when to stay silent, not at guessing. The gap is a handful of spectra, so treat it as promising, not proven.
+Bandwise is better at knowing when to stay silent, not at guessing. The gap is a handful of spectra, so treat it as promising, not proven.
 
 ## Run it
 
@@ -49,7 +49,7 @@ In the Villegas-Camacho 2024 (C4) dataset, a model trained only on other labs ca
 
 ## Rubbers: screened, not identified
 
-Labs care most about rubbers, but open rubber FTIR data is scarce. After license and quality checks, only 9 usable spectra exist across 6 rubbers (NBR, silicone, EPDM, SBR, neoprene, SIS), and none for FKM, butyl or PU foam. That is too few to train or test honestly, so SpectraIQ runs a **rubber reference screen**: if the main model has no confident answer, it compares the spectrum with those references and checks cited bands, and shows the result as an *unvalidated suggestion*. On the one rubber spectrum available from another lab (FLOPP-e silicone), the closest reference is silicone with all 5 bands found, but its match (0.921) sits just below the cutoff (0.924), so the screen stays silent. The cutoff is not adjusted to rescue it; see the model card.
+Labs care most about rubbers, but open rubber FTIR data is scarce. After license and quality checks, only 9 usable spectra exist across 6 rubbers (NBR, silicone, EPDM, SBR, neoprene, SIS), and none for FKM, butyl or PU foam. That is too few to train or test honestly, so Bandwise runs a **rubber reference screen**: if the main model has no confident answer, it compares the spectrum with those references and checks cited bands, and shows the result as an *unvalidated suggestion*. On the one rubber spectrum available from another lab (FLOPP-e silicone), the closest reference is silicone with all 5 bands found, but its match (0.921) sits just below the cutoff (0.924), so the screen stays silent. The cutoff is not adjusted to rescue it; see the model card.
 
 A second data problem turned up: in the Cowger et al. plate-reader library, spectra labeled silicone rubber have none of silicone's Si–CH₃ (1258 cm⁻¹) or Si–O–Si (1010–1090 cm⁻¹) bands, and most nitrile and natural rubber spectra are featureless. They were excluded. See [docs/DATA_LICENSES.md](docs/DATA_LICENSES.md).
 

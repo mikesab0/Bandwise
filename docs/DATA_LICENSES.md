@@ -4,10 +4,10 @@ Checked 2026-12-21. This is a good-faith summary, not legal advice. Re-check bef
 
 ## Bottom line
 
-- **SpectraIQ as built is free and non-commercial.** Two training/test sources are CC BY-NC and two state no license, so the model cannot be sold or used in a paid product as-is.
+- **Bandwise as built is free and non-commercial.** Two training/test sources are CC BY-NC and two state no license, so the model cannot be sold or used in a paid product as-is.
 - A free public demo, a portfolio, research and teaching are fine, with attribution (below).
 - A commercial version needs either written permission from the NC/unstated sources, or replacement data (spectra you measure yourself on samples you own, plus the CC BY sources).
-- No third-party spectra are committed to this repository. They are downloaded at build time from the publishers. `spectraiq/rubber_refs.csv` holds only IDs and labels.
+- No third-party spectra are committed to this repository. They are downloaded at build time from the publishers. `bandwise/rubber_refs.csv` holds only IDs and labels.
 
 ## Sources
 
@@ -49,7 +49,7 @@ After license, range and quality checks, usable open rubber FTIR data is tiny:
 | Styrene-isoprene (SIS) | 1 | Primpke 2018 |
 | FKM / Viton, butyl, PU foam | 0 | — |
 
-That is not enough to train or validate rubber classes, so rubbers are handled by an **unvalidated reference screen** (`spectraiq/rubber.py`), shown in the app as a suggestion only.
+That is not enough to train or validate rubber classes, so rubbers are handled by an **unvalidated reference screen** (`bandwise/rubber.py`), shown in the app as a suggestion only.
 
 ### Data problem found: Cowger et al. plate-reader rubbers
 

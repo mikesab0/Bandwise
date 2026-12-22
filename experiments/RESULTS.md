@@ -1,4 +1,4 @@
-# SpectraIQ training experiments
+# Bandwise training experiments
 
 Dev data only (1481 spectra, 3 labs). Sealed tests untouched.
 LOLO = leave-one-lab-out. Selective metrics at 85% coverage unless noted.

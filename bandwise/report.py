@@ -20,7 +20,7 @@ def build_pdf(results, cutoffs, version=""):
     buf = io.BytesIO(); now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     with PdfPages(buf) as pdf:
         # --- summary
-        fig = plt.figure(figsize=(8.27, 11.69)); fig.text(.07, .95, "SpectraIQ report", size=20, weight="bold")
+        fig = plt.figure(figsize=(8.27, 11.69)); fig.text(.07, .95, "Bandwise report", size=20, weight="bold")
         fig.text(.07, .925, f"{len(results)} spectra · generated {now} {version}", size=9, color="#6b7280")
         fig.text(.07, .9, f"Answers only when model score ≥ {cutoffs[0]:.2f} and library match ≥ {cutoffs[1]:.2f}. "
                           "Scores rank candidates; they are not probabilities.", size=8, color="#6b7280")

@@ -1,4 +1,4 @@
-"""Train SpectraIQ, set the "not sure" cutoffs on dev data, then score the sealed tests."""
+"""Train Bandwise, set the "not sure" cutoffs on dev data, then score the sealed tests."""
 import json, joblib, numpy as np, pandas as pd, warnings; warnings.filterwarnings("ignore")
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, train_test_split
@@ -39,7 +39,7 @@ def build():
     tp, tm = float(best[1]), float(best[2])
     bundle = dict(model=model, lib_F=F[D].astype("f4"), lib_y=y[D].astype(str), t_prob=tp, t_match=tm, deriv=DERIV, win=WIN,
                   lib_A=X[D].astype("f4"), lib_id=m.sample_id[D].tolist())
-    # --- rubber reference screen (unvalidated suggestions; see spectraiq/rubber.py). Optional: skipped if download fails.
+    # --- rubber reference screen (unvalidated suggestions; see bandwise/rubber.py). Optional: skipped if download fails.
     rubber_rep = None
     try:
         sr = np.flatnonzero(m.sample_id == "FLOPP-e_SR_1")
@@ -65,7 +65,7 @@ def build():
     for name, q in {"New lab (Jung 2018)": (m.study == "jung").to_numpy(), "Weathered particles (FLOPP-e)": m.env.to_numpy()}.items():
         i = np.flatnonzero(k & q); lab, p, c = score(model, F[D], y[D], F[i]); s = (p >= tp) & (c >= tm); n = int(s.sum())
         C = F[i] @ F[D].T / F.shape[1]; S = np.stack([C[:, y[D] == t].max(1) for t in cl], 1); so = np.sort(S, 1); bad = cl[S.argmax(1)] != y[i]
-        fair[name] = dict(answered=n, spectraiq_wrong=int((lab != y[i])[s].sum()), library_wrong_match_cutoff=int(bad[np.argsort(-so[:, -1])[:n]].sum()), library_wrong_margin_cutoff=int(bad[np.argsort(-(so[:, -1] - so[:, -2]))[:n]].sum()))
+        fair[name] = dict(answered=n, bandwise_wrong=int((lab != y[i])[s].sum()), library_wrong_match_cutoff=int(bad[np.argsort(-so[:, -1])[:n]].sum()), library_wrong_margin_cutoff=int(bad[np.argsort(-(so[:, -1] - so[:, -2]))[:n]].sum()))
     rep["equal_coverage"] = fair
     # --- what a naive random split would have claimed
     A = np.flatnonzero(known); a, b = train_test_split(A, test_size=.2, random_state=0, stratify=None); rep["naive_random_split_accuracy"] = (mk().fit(F[a], y[a]).predict(F[b]) == y[b]).mean()

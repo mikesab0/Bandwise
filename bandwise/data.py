@@ -26,7 +26,7 @@ def fetch_url(url, timeout=300):
         import certifi; ctx = ssl.create_default_context(cafile=certifi.where())
     except ImportError:
         ctx = ssl.create_default_context()
-    req = urllib.request.Request(url, headers={"User-Agent": "SpectraIQ (+https://github.com/mikesab0/SpectraIQ)"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Bandwise (+https://github.com/mikesab0/Bandwise)"})
     return urllib.request.urlopen(req, timeout=timeout, context=ctx).read()
 def find():
     """Data folder. Downloads once from PyPI and unpacks only the spectra; nothing is installed."""
