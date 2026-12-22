@@ -25,7 +25,7 @@ Goal: the tool a materials lab trusts for unknown rubbers, plastics and foams.
 - [ ] Flag likely fillers and two-material blends
 
 ## 4. Get it seen
-- [ ] Put a live demo online (Dockerfile ready for Hugging Face Spaces)
-- [ ] Send license/permission emails in docs/outreach.md
+- [x] Put a live demo online (Streamlit Community Cloud, redeploys on every merge to main)
+- [ ] Send license/permission emails to the dataset authors (Kedzierski, Jung, De Frond/Rochman)
 - [ ] Verify the mislabeled-polystyrene finding by eye, contact the authors, then publish it
 - [ ] Post a 60-second demo video

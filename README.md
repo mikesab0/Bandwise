@@ -2,7 +2,11 @@
 
 **Identifies polymers from FTIR spectra, shows the peaks behind each answer, and says "not sure" when the evidence is weak.**
 
-![SpectraIQ identifying EVA](docs/screenshot.png)
+**[Try the live demo →](https://spectraiq.streamlit.app)** &nbsp; [![tests](https://github.com/mikesab0/SpectraIQ/actions/workflows/test.yml/badge.svg)](https://github.com/mikesab0/SpectraIQ/actions/workflows/test.yml)
+
+![SpectraIQ identifying a PET fragment from another lab: verdict, checks, and the bands behind the answer](docs/screenshot.png)
+
+No spectrum handy? Pick a sample in the app, or download a Thermo `.spa` file from the [FLOPP-e library](https://acs.figshare.com/articles/dataset/_ATR-FTIR_Spectral_Libraries_of_Plastic_Particles_FLOPP_and_FLOPP-e_for_the_Analysis_of_Microplastics/17070065/1) and drop it in.
 
 A wrong material ID can derail a failure analysis. A plain library search still returns a top hit for a material it has never seen. SpectraIQ is built to hold back instead.
 
@@ -37,7 +41,7 @@ The first run downloads open spectra (about 63 MB, including 9 rubber references
 
 Upload Thermo OMNIC `.spa`, a CSV/TXT with wavenumber and intensity columns, or uncompressed JCAMP-DX. Drop in many files at once for a batch table, and download results as CSV or a PDF report.
 
-**Deploy:** the included `Dockerfile` runs on Hugging Face Spaces (Docker SDK) or any container host. It trains while the image builds, so visitors never wait.
+**Deploy:** the live demo runs on Streamlit Community Cloud and redeploys on every merge to `main`, after the test workflow passes on the pull request. The `Dockerfile` runs on any container host and trains while the image builds.
 
 ## A data problem found along the way
 
@@ -62,7 +66,7 @@ Details and known failures: [docs/MODEL_CARD.md](docs/MODEL_CARD.md). What's nex
 
 ## Data and credit
 
-De Frond 2021 (FLOPP, FLOPP-e), Kedzierski 2019, Jung 2018 and Villegas-Camacho 2024, fetched through the [`xpectrass`](https://pypi.org/project/xpectrass/) package; rubber references from Primpke 2018 via the [Open Specy](https://www.openspecy.org) library. Spectra and trained models are not redistributed here.
+De Frond 2021 (FLOPP, FLOPP-e), Kedzierski 2019, Jung 2018 and Villegas-Camacho 2024, fetched through the [`xpectrass`](https://pypi.org/project/xpectrass/) package; rubber references from the Primpke 2018 supplement (Springer, CC BY 4.0). Spectra and trained models are not redistributed here.
 
 **Licenses:** FLOPP/FLOPP-e are CC BY-NC and Kedzierski/Jung state no license, so this build is free and non-commercial. Source-by-source details, attribution and the path to a commercial version: [docs/DATA_LICENSES.md](docs/DATA_LICENSES.md).
 

@@ -81,6 +81,6 @@ Agents and Michael add possible new datasets here with license evidence. Nothing
 
 ## Path to a commercial version
 
-1. Send the permission requests in `docs/outreach.md` (Kedzierski, Jung, De Frond/Rochman).
+1. Ask the Kedzierski, Jung and De Frond/Rochman authors for permission (drafts kept privately).
 2. Measure your own reference set: about 10 rubber and plastic items per material from 2–3 suppliers, on an ATR-FTIR you have permission to use (not an employer's, see CLAUDE.md rule 5). Data you measure on samples you own is yours.
 3. Retrain on CC BY + your own data only, and keep NC sources for a free research build.

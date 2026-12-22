@@ -40,6 +40,6 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 ## [needs Michael]
 - [ ] Confirm rubber band assignments in `core.py` (`PENDING_REVIEW`).
 - [ ] Decide "Acrylic" naming: rename to "Acrylic fiber (PAN)"? PMMA fiber was called Acrylic.
-- [ ] Send `docs/outreach.md` emails (verify addresses).
-- [ ] New README screenshot.
-- [ ] Deploy to Hugging Face Spaces.
+- [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
+- [x] New README screenshot.
+- [x] Deploy (Streamlit Community Cloud).
