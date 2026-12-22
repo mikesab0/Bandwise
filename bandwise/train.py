@@ -11,6 +11,21 @@ mk = lambda: LogisticRegression(C=.01, class_weight="balanced", max_iter=3000)
 def score(mod, LF, Ly, F):
     p = mod.predict_proba(F); lab = mod.classes_[p.argmax(1)]; C = F @ LF.T / F.shape[1]
     return lab, p.max(1), np.array([C[i, Ly == l].max() for i, l in enumerate(lab)])
+def final(X, m, F, y, D, tp, tm, model):
+    """The bundle the app needs: final model, reference library, cutoffs and the optional rubber screen."""
+    bundle = dict(model=model, lib_F=F[D].astype("f4"), lib_y=y[D].astype(str), t_prob=tp, t_match=tm, deriv=DERIV, win=WIN,
+                  lib_A=X[D].astype("f4"), lib_id=m.sample_id[D].tolist())
+    # --- rubber reference screen (unvalidated suggestions; see bandwise/rubber.py). Optional: skipped if download fails.
+    rubber_rep = None
+    try:
+        sr = np.flatnonzero(m.sample_id == "FLOPP-e_SR_1")
+        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "rubber", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
+        bundle.update({k: v for k, v in b.items() if k.startswith("rub_")})
+        print("rubber screen:", json.dumps(rubber_rep))
+    except Exception as e:
+        print("rubber screen skipped:", e)
+    return bundle, rubber_rep
+
 def log(*a): print("[build]", *a, flush=True)
 def build():
     out = ROOT / "build"; out.mkdir(exist_ok=True); log("loading open datasets")
@@ -29,7 +44,7 @@ def build():
     for g in ["M1", "M2", "U2", "PEL", "CE"]:
         te = D[m.type[D] == g]; tr = D[m.type[D] != g]; U.append(np.array(score(mk().fit(F[tr], y[tr]), F[tr], y[tr], F[te]), object).T)
     U = np.vstack(U); un, up, um = U[:, 0] != OTHER, U[:, 1].astype(float), U[:, 2].astype(float)
-    log("fitting final model"); model = mk().fit(F[D], y[D]); best = None
+    best = None
     print("dev accuracy with every answer accepted:", round(R.ok.mean(), 3), "| unknowns given a named answer:", round(un.mean(), 3))
     for tp in np.arange(.2, .96, .02):
         for tm in np.arange(.5, .97, .02):
@@ -37,18 +52,8 @@ def build():
             val = (k & R.ok).mean() - 3 * (k & ~R.ok).mean() - .5 * fa      # a wrong answer costs 3x what a right one earns
             if best is None or val > best[0]: best = (val, tp, tm, k.mean(), R.ok[k].mean(), fa)
     print("cutoffs (value, prob, match, coverage, accuracy, unknowns wrongly named):", np.round(best, 3))
-    tp, tm = float(best[1]), float(best[2])
-    bundle = dict(model=model, lib_F=F[D].astype("f4"), lib_y=y[D].astype(str), t_prob=tp, t_match=tm, deriv=DERIV, win=WIN,
-                  lib_A=X[D].astype("f4"), lib_id=m.sample_id[D].tolist())
-    # --- rubber reference screen (unvalidated suggestions; see bandwise/rubber.py). Optional: skipped if download fails.
-    rubber_rep = None
-    try:
-        sr = np.flatnonzero(m.sample_id == "FLOPP-e_SR_1")
-        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "rubber", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
-        bundle.update({k: v for k, v in b.items() if k.startswith("rub_")})
-        print("rubber screen:", json.dumps(rubber_rep))
-    except Exception as e:
-        print("rubber screen skipped:", e)
+    tp, tm = float(best[1]), float(best[2]); log("fitting final model"); model = mk().fit(F[D], y[D])
+    bundle, rubber_rep = final(X, m, F, y, D, tp, tm, model)
     joblib.dump(bundle, out / "model.joblib", compress=3); log("model saved; scoring sealed tests")
     # --- sealed tests
     rep = dict(train_n=int(len(D)), classes=sorted(set(y[D])), cutoffs=[tp, tm]); rows = []
@@ -82,5 +87,15 @@ def samples(out):
     c = sorted((k for k in d.columns if k.replace(".", "", 1).isdigit() and float(k) >= 676), key=float)
     for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (not in main model)"}.items():
         pd.DataFrame({"wavenumber": c, "transmittance": d.loc[i, c].to_numpy()}).to_csv(out / "samples" / f"{n}.csv", index=False)
+
+def serve():
+    """Fast build for hosting: reuse the cutoffs in docs/results.json (set on dev data by build()), fit only the final
+    model, and skip the dev cross-validation and sealed-test scoring. Same data and model, so the same answers."""
+    out = ROOT / "build"; out.mkdir(exist_ok=True); log("serve build: loading open datasets")
+    tp, tm = json.loads((ROOT / "docs" / "results.json").read_text())["cutoffs"]
+    X, m = load(); F = features(X, DERIV, WIN); y = m.label.to_numpy(object)
+    D = np.flatnonzero((m.split == "dev").to_numpy() & m.label.notna().to_numpy())
+    log(f"loaded {len(m)} spectra; fitting final model"); bundle, _ = final(X, m, F, y, D, tp, tm, mk().fit(F[D], y[D]))
+    joblib.dump(bundle, out / "model.joblib", compress=3); samples(out); log("ready")
 
 if __name__ == "__main__": build()

@@ -30,7 +30,7 @@ st.markdown("""<style>
 def bundle():
     if not (HERE / "build" / "model.joblib").exists() or not (HERE / "build" / "samples" / "PET.csv").exists():
         with st.spinner("First run: downloading open spectra and training. This takes a few minutes."):
-            from bandwise.train import build; build()
+            from bandwise.train import serve; serve()
     return joblib.load(HERE / "build" / "model.joblib")
 
 @st.cache_data(show_spinner=False)
