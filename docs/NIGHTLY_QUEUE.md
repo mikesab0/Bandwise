@@ -1,0 +1,25 @@
+# Nightly queue
+
+Overnight agents take the first unchecked task (see `NIGHTLY_AGENT.md`). Michael reorders this list in the morning.
+Tasks marked **[needs Michael]** are skipped by agents.
+
+## Model (from experiments/RESULTS.md, 2026-12-21)
+- [ ] **Ship the E6 winner.** Change `identify()` to answer only when the top1–top2 *margin* clears a cutoff and, for classes with a band list, at least 70% of expected bands are found. Keep showing library match (rule 4). Choose the margin cutoff in `train.py` on dev data with the existing objective, never on tests. Re-score sealed tests, and label them in README/model card as "re-scored, tests already seen — not a new claim".
+- [ ] **Investigate Villegas PS → ABS (16 dev spectra).** Plot them against PS and ABS references, check ABS's nitrile band at 2237 and butadiene at 966. Write findings to `docs/findings/villegas_ps_abs.md`. Is it a label problem or a model problem? → decision for Michael.
+- [ ] **Investigate FLOPP PE → "PE/PP blend" (13 dev spectra).** Is the PP CH₃ band at 1376 present? Should the blend class need stronger evidence? Findings doc plus a recommendation.
+- [ ] **Shift augmentation.** Add ±4 cm⁻¹ shift copies to training if the dev selective metrics (E6 table) don't get worse. Report LOLO per lab.
+- [ ] **Add a 4th lab: microplastiX SpecDB** (Zenodo 10149551, CC BY 4.0). Add a license entry first, map labels, and use it as a new held-out lab for a fresh, unseen test. This is the path to a new accuracy claim.
+
+## Features
+- [ ] Bruker OPUS reader. Find openly licensed sample files first; check the license of any parsing library.
+- [ ] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW.
+- [ ] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW.
+- [ ] App: show "why not sure" with the specific missing bands when the band veto triggers.
+- [ ] Draft `docs/CASE_STUDY.md`: a 600-word portfolio write-up (problem, honest metrics, the two data findings, what's next).
+
+## [needs Michael]
+- [ ] Confirm rubber band assignments in `core.py` (`PENDING_REVIEW`).
+- [ ] Decide "Acrylic" naming: rename to "Acrylic fiber (PAN)"? PMMA fiber was called Acrylic.
+- [ ] Send `docs/outreach.md` emails (verify addresses).
+- [ ] New README screenshot.
+- [ ] Deploy to Hugging Face Spaces.

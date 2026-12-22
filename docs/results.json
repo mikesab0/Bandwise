@@ -1,0 +1,85 @@
+{
+ "train_n": 1429,
+ "classes": [
+  "ABS",
+  "Acrylic",
+  "Cellulose",
+  "Cellulose acetate",
+  "EVA",
+  "Nylon (PA)",
+  "Other material",
+  "PE",
+  "PE/PP blend",
+  "PET",
+  "PLA",
+  "PP",
+  "PS",
+  "PVC",
+  "Polycarbonate",
+  "Polyurethane",
+  "Rubber (filled)"
+ ],
+ "cutoffs": [
+  0.6199999999999998,
+  0.8200000000000003
+ ],
+ "New lab (Jung 2018)": {
+  "n": 757,
+  "accuracy": 0.9828269484808454,
+  "balanced": 0.9946529927760578,
+  "library_match": 0.9894319682959049,
+  "answered": 0.8863936591809776,
+  "accuracy_when_answered": 0.9985096870342772
+ },
+ "Weathered particles (FLOPP-e)": {
+  "n": 191,
+  "accuracy": 0.9267015706806283,
+  "balanced": 0.9660164570878856,
+  "library_match": 0.9528795811518325,
+  "answered": 0.7172774869109948,
+  "accuracy_when_answered": 0.9781021897810219
+ },
+ "Materials it was never taught": {
+  "n": 47,
+  "correctly_not_sure": 0.36170212765957444
+ },
+ "equal_coverage": {
+  "New lab (Jung 2018)": {
+   "answered": 671,
+   "spectraiq_wrong": 1,
+   "library_wrong_match_cutoff": 4,
+   "library_wrong_margin_cutoff": 3
+  },
+  "Weathered particles (FLOPP-e)": {
+   "answered": 137,
+   "spectraiq_wrong": 3,
+   "library_wrong_match_cutoff": 5,
+   "library_wrong_margin_cutoff": 3
+  }
+ },
+ "naive_random_split_accuracy": 0.9684873949579832,
+ "Rubber screen": {
+  "references": 9,
+  "reference_counts": {
+   "Nitrile rubber (NBR)": 2,
+   "EPDM": 2,
+   "Silicone rubber": 2,
+   "Neoprene (CR)": 1,
+   "SBR": 1,
+   "Styrene-isoprene (SIS)": 1
+  },
+  "cutoff": 0.921,
+  "dev_nonrubber_flagged": 0.0105,
+  "checks": [
+   {
+    "spectrum": "FLOPP-e_SR_1 (other lab)",
+    "true_label": "Silicone rubber",
+    "suggested": "Silicone rubber",
+    "match": 0.922,
+    "passed": true
+   }
+  ],
+  "validated": false,
+  "note": "1-2 references per rubber and no independent rubber test set: suggestions are unvalidated."
+ }
+}

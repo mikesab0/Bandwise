@@ -25,7 +25,18 @@ BANDS = {
  "Cellulose acetate": {1737:"acetate C=O",1368:"CH3 bend",1220:"acetate C-O",1032:"C-O-C",902:"ring"},
  "Acrylic": {2242:"nitrile C≡N",1732:"ester C=O",1452:"CH2 bend",1230:"C-O"},
  "Rubber (filled)": {2917:"CH2 stretch",2849:"CH2 stretch",1450:"CH2 bend",1375:"CH3 bend",1085:"silica filler Si-O"},
+ # Rubber reference screen (spectraiq/rubber.py). PENDING REVIEW by Michael (CLAUDE.md rule 7); sources in BAND_SOURCES.
+ "Silicone rubber": {2962:"CH3 asym. stretch",1258:"Si-CH3 sym. deformation",1080:"Si-O-Si asym. stretch",1010:"Si-O-Si asym. stretch",790:"Si-C stretch / CH3 rock"},
+ "Nitrile rubber (NBR)": {2920:"CH2 asym. stretch",2850:"CH2 sym. stretch",2237:"nitrile C≡N stretch",1440:"CH2 bend",966:"trans-1,4-butadiene =C-H wag",911:"1,2-vinyl =CH2 wag"},
+ "SBR": {3025:"aromatic C-H stretch",2918:"CH2 stretch",1601:"aromatic ring",1493:"aromatic ring",966:"trans-1,4-butadiene =C-H wag",911:"1,2-vinyl =CH2 wag",699:"monosubstituted ring out-of-plane"},
+ "EPDM": {2920:"CH2 asym. stretch",2851:"CH2 sym. stretch",1462:"CH2 bend",1376:"CH3 umbrella (propylene)",722:"CH2 rock (ethylene runs)"},
+ "Neoprene (CR)": {2920:"CH2 stretch",1660:"C=C stretch (chlorinated)",1430:"CH2 bend",1115:"C-C stretch",825:"=C-H out-of-plane"},
+ "Styrene-isoprene (SIS)": {3025:"aromatic C-H stretch",2925:"CH2 stretch",1601:"aromatic ring",1493:"aromatic ring",1376:"isoprene CH3 bend",835:"cis-1,4-isoprene =C-H out-of-plane",699:"ring out-of-plane"},
 }
+PENDING_REVIEW = {"Silicone rubber", "Nitrile rubber (NBR)", "SBR", "EPDM", "Neoprene (CR)", "Styrene-isoprene (SIS)"}
+BAND_SOURCES = ("Socrates G. (2001) Infrared and Raman Characteristic Group Frequencies, 3rd ed., Wiley; "
+                "Launer P.J., Arkles B. (2013) Infrared Analysis of Organosilicon Compounds, in Silicon Compounds: Silanes & Silicones, Gelest; "
+                "Primpke et al. (2018) Anal. Bioanal. Chem. 410:5131, doi:10.1007/s00216-018-1156-x (reference spectra).")
 
 def is_transmittance(y):
     """Peaks point down in %T: the typical value then sits near the top of the range."""
@@ -82,7 +93,8 @@ def identify(A, bundle, top=3):
     return dict(label=best["label"] if sure else "Not sure", sure=bool(sure), candidates=cands)
 
 def read_file(name, raw):
-    """Two-column CSV/TXT or simple JCAMP-DX. Returns x, y, kind."""
+    """Two-column CSV/TXT, simple JCAMP-DX or Thermo OMNIC .spa. Returns x, y, kind."""
+    if re.search(r"\.spa$", name, re.I): return _spa(raw)
     text = raw.decode("utf-8", "ignore") if isinstance(raw, bytes) else raw
     if re.search(r"\.(jdx|dx|jcamp)$", name, re.I): return _jcamp(text)
     rows = []
@@ -91,6 +103,24 @@ def read_file(name, raw):
         if len(v) >= 2 and not re.search(r"[A-DF-Za-df-z]", ln): rows.append((float(v[0]), float(v[1])))
     if not rows: raise ValueError("No numeric wavenumber/intensity columns found.")
     a = np.array(rows); return a[:, 0], a[:, 1], "auto"
+
+def _spa(raw):
+    """Thermo OMNIC .spa: a 16-byte-per-entry directory at byte 304. Block 2 = axis header, block 3 = float32 data."""
+    import struct
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) < 320 or not raw.startswith(b"Spectral Data File"):
+        raise ValueError("Not a Thermo OMNIC .spa file.")
+    blocks = {}
+    for pos in range(304, min(len(raw), 304 + 16 * 64), 16):
+        key, off, size = struct.unpack_from("<HII", raw, pos)
+        if key == 0 and off == 0: break
+        blocks.setdefault(key, (off, size))
+    if 2 not in blocks or 3 not in blocks: raise ValueError("This .spa file has no spectrum block.")
+    h = blocks[2][0]; n = struct.unpack_from("<I", raw, h + 4)[0]
+    hi, lo = struct.unpack_from("<ff", raw, h + 16)
+    off, size = blocks[3]; n = min(n, size // 4)
+    y = np.frombuffer(raw, "<f4", n, off).astype(float)
+    if not (100 < lo < hi < 20000) or n < 100: raise ValueError("Couldn't read the wavenumber axis in this .spa file.")
+    return np.linspace(hi, lo, n), y, "auto"
 
 def _jcamp(text):
     h = {m[0].strip().upper(): m[1].strip() for m in re.findall(r"##([^=]+)=([^\n]*)", text)}

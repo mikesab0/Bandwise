@@ -5,6 +5,7 @@ from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.metrics import balanced_accuracy_score as bal
 from .data import load, find, ROOT, OTHER
 from .core import features
+from . import rubber
 DERIV, WIN = 1, 9
 mk = lambda: LogisticRegression(C=.01, class_weight="balanced", max_iter=3000)
 def score(mod, LF, Ly, F):
@@ -36,8 +37,18 @@ def build():
             if best is None or val > best[0]: best = (val, tp, tm, k.mean(), R.ok[k].mean(), fa)
     print("cutoffs (value, prob, match, coverage, accuracy, unknowns wrongly named):", np.round(best, 3))
     tp, tm = float(best[1]), float(best[2])
-    joblib.dump(dict(model=model, lib_F=F[D].astype("f4"), lib_y=y[D].astype(str), t_prob=tp, t_match=tm, deriv=DERIV, win=WIN,
-                     lib_A=X[D].astype("f4"), lib_id=m.sample_id[D].tolist()), out / "model.joblib", compress=3)
+    bundle = dict(model=model, lib_F=F[D].astype("f4"), lib_y=y[D].astype(str), t_prob=tp, t_match=tm, deriv=DERIV, win=WIN,
+                  lib_A=X[D].astype("f4"), lib_id=m.sample_id[D].tolist())
+    # --- rubber reference screen (unvalidated suggestions; see spectraiq/rubber.py). Optional: skipped if download fails.
+    rubber_rep = None
+    try:
+        sr = np.flatnonzero(m.sample_id == "FLOPP-e_SR_1")
+        b, rubber_rep = rubber.build(F[D], DERIV, WIN, ROOT / ".cache" / "openspecy", [("FLOPP-e_SR_1 (other lab)", X[i], "Silicone rubber") for i in sr])
+        bundle.update({k: v for k, v in b.items() if k.startswith("rub_")})
+        print("rubber screen:", json.dumps(rubber_rep))
+    except Exception as e:
+        print("rubber screen skipped:", e)
+    joblib.dump(bundle, out / "model.joblib", compress=3)
     # --- sealed tests
     rep = dict(train_n=int(len(D)), classes=sorted(set(y[D])), cutoffs=[tp, tm]); rows = []
     for name, k in {"New lab (Jung 2018)": m.study == "jung", "Weathered particles (FLOPP-e)": m.env}.items():
@@ -58,6 +69,7 @@ def build():
     rep["equal_coverage"] = fair
     # --- what a naive random split would have claimed
     A = np.flatnonzero(known); a, b = train_test_split(A, test_size=.2, random_state=0, stratify=None); rep["naive_random_split_accuracy"] = (mk().fit(F[a], y[a]).predict(F[b]) == y[b]).mean()
+    if rubber_rep: rep["Rubber screen"] = rubber_rep
     rep = json.loads(json.dumps(rep, default=float)); json.dump(rep, open(ROOT / "docs" / "results.json", "w"), indent=1)
     t = pd.DataFrame(rows, columns=["test", "material", "n", "correct", "answered", "answered_correct"]); t.to_csv(ROOT / "docs" / "results_by_material.csv", index=False)
     print(json.dumps(rep, indent=1)); print(t.to_string())
@@ -67,7 +79,7 @@ def samples(out):
     """A few held-out spectra as example files."""
     d = pd.read_csv(find() / "frond_2021.csv.xz").set_index("sample_id"); (out / "samples").mkdir(exist_ok=True)
     c = sorted((k for k in d.columns if k.replace(".", "", 1).isdigit() and float(k) >= 676), key=float)
-    for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (never taught)"}.items():
+    for i, n in {"FLOPP-e_PET_1": "PET", "FLOPP-e_PA_1": "Nylon", "FLOPP-e_EVA_2": "EVA", "FLOPP-e_PE_49": "Weathered PE (hard)", "FLOPP-e_SR_1": "Silicone rubber (rubber screen)"}.items():
         pd.DataFrame({"wavenumber": c, "transmittance": d.loc[i, c].to_numpy()}).to_csv(out / "samples" / f"{n}.csv", index=False)
 
 if __name__ == "__main__": build()

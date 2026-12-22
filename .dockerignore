@@ -1,0 +1,8 @@
+.venv
+.cache
+build
+__pycache__
+.pytest_cache
+app_old.py
+private
+*.spa
