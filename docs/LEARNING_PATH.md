@@ -18,6 +18,17 @@ Free resources are marked 🆓. Books are worth borrowing (Geneseo alumni librar
 **Practice:** open each sample in the app, cover the answer, and name the polymer from the bands alone.
 **Output:** review every non-rubber band list in `core.BANDS`. Mark each band **diagnostic** (rules a material in or out) or **supporting**. That distinction makes the band veto smarter. Open a PR or leave comments.
 
+## Unit 1b. Subtypes within a family (week 2)
+**Learn:** what IR can and can't separate inside one family, and which other method settles it.
+- Nylons: PA6 vs PA6,6 vs PA11/12 vs aramid. Amide I/II are shared; differences are small fingerprint and crystal-form bands. DSC melting point (about 220 °C vs about 260 °C) is the usual confirmation.
+- PE: HDPE vs LDPE vs LLDPE (branching → CH₃ ~1378; crystallinity → 720/730 doublet).
+- PP: homopolymer vs random or impact copolymer (ethylene sequences).
+- PU: ester vs ether soft segments. PVC: rigid vs plasticized (phthalate esters).
+- Polyesters: PET vs PBT vs PETG vs PLA.
+
+**Practice:** buy cheap, clearly labeled **3D-printing filaments** (PLA, PETG, ABS, ASA, PA6, PA12, PC, TPU from 2–3 brands). They're one of the easiest sources of known-subtype samples to measure.
+**Output:** review `docs/findings/subtype_bands.md` when the nightly agent writes it, and mark each pair *clear by IR / subtle / needs another method*. That rating decides what SpectraIQ is allowed to claim.
+
 ## Unit 2. How ATR changes a spectrum (week 2)
 **Learn:** penetration depth vs. wavenumber (why low-wavenumber bands look stronger in ATR than in transmission); contact pressure; diamond vs. germanium crystals; anomalous dispersion shifting strong bands; why carbon-black-filled rubber gives weak, sloping spectra.
 - 🆓 PIKE Technologies, **"ATR – Theory and Applications"** application note (free PDF).
