@@ -6,7 +6,7 @@ Tasks marked **[needs Michael]** are skipped by agents.
 ## Model (from experiments/RESULTS.md, 2026-12-21)
 - [ ] **Ship the E6 winner.** Change `identify()` to answer only when the top1–top2 *margin* clears a cutoff and, for classes with a band list, at least 70% of expected bands are found. Keep showing library match (rule 4). Choose the margin cutoff in `train.py` on dev data with the existing objective, never on tests. Re-score sealed tests, and label them in README/model card as "re-scored, tests already seen — not a new claim".
 - [ ] **Investigate Villegas PS → ABS (16 dev spectra).** Plot them against PS and ABS references, check ABS's nitrile band at 2237 and butadiene at 966. Write findings to `docs/findings/villegas_ps_abs.md`. Is it a label problem or a model problem? → decision for Michael.
-- [ ] **Investigate FLOPP PE → "PE/PP blend" (13 dev spectra).** Is the PP CH₃ band at 1376 present? Should the blend class need stronger evidence? Findings doc plus a recommendation.
+- [x] **Investigate FLOPP PE → "PE/PP blend" (13 dev spectra).** Is the PP CH₃ band at 1376 present? Should the blend class need stronger evidence? Findings doc plus a recommendation.
 - [ ] **Shift augmentation.** Add ±4 cm⁻¹ shift copies to training if the dev selective metrics (E6 table) don't get worse. Report LOLO per lab.
 - [ ] **Add a 4th lab: microplastiX SpecDB** (Zenodo 10149551, CC BY 4.0). Add a license entry first, map labels, and use it as a new held-out lab for a fresh, unseen test. This is the path to a new accuracy claim.
 
@@ -43,3 +43,9 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
 - [x] New README screenshot.
 - [x] Deploy (Streamlit Community Cloud).
+
+## Follow-ups (nightly 2026-12-23, from docs/findings/flopp_pe_blend.md)
+- [ ] **[needs Michael] Blend needs PP evidence.** If Michael approves rule A: add `BANDS["PE/PP blend"]` (PE bands + PP helix 1167/997/841, PENDING_REVIEW, cited) so the E6 band check requires ≥2 PP helix bands; re-run dev LOLO and re-score tests labelled "tests already seen".
+- [ ] **Tight 1378 check.** `explain()` uses ±12 cm⁻¹, so the PE 1368 CH₂ wag counts as "PP 1376 found". Test a per-band tolerance (±4 for 1376/1378) on dev; propose with citation.
+- [ ] **Kedzierski PE with PP helix bands (6 of 362).** Possible unlabelled blends in PE training data; list and plot them, verdict per spectrum.
+- [ ] **Jung 2018 guide check.** Read the open-access Jung 2018 full text (NOAA/USGS host was blocked this session) and record the bands its HDPE/LDPE/mixture guide uses.
