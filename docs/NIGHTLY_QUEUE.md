@@ -5,7 +5,7 @@ Tasks marked **[needs Michael]** are skipped by agents.
 
 ## Model (from experiments/RESULTS.md, 2026-12-21)
 - [ ] **Ship the E6 winner.** Change `identify()` to answer only when the top1–top2 *margin* clears a cutoff and, for classes with a band list, at least 70% of expected bands are found. Keep showing library match (rule 4). Choose the margin cutoff in `train.py` on dev data with the existing objective, never on tests. Re-score sealed tests, and label them in README/model card as "re-scored, tests already seen — not a new claim".
-- [ ] **Investigate Villegas PS → ABS (16 dev spectra).** Plot them against PS and ABS references, check ABS's nitrile band at 2237 and butadiene at 966. Write findings to `docs/findings/villegas_ps_abs.md`. Is it a label problem or a model problem? → decision for Michael.
+- [x] **Investigate Villegas PS → ABS (16 dev spectra).** _Done 2026-12-22: label problem (all 16 show C≡N 2237 + 966); see `docs/findings/villegas_ps_abs.md`._ Plot them against PS and ABS references, check ABS's nitrile band at 2237 and butadiene at 966. Write findings to `docs/findings/villegas_ps_abs.md`. Is it a label problem or a model problem? → decision for Michael.
 - [ ] **Investigate FLOPP PE → "PE/PP blend" (13 dev spectra).** Is the PP CH₃ band at 1376 present? Should the blend class need stronger evidence? Findings doc plus a recommendation.
 - [ ] **Shift augmentation.** Add ±4 cm⁻¹ shift copies to training if the dev selective metrics (E6 table) don't get worse. Report LOLO per lab.
 - [ ] **Add a 4th lab: microplastiX SpecDB** (Zenodo 10149551, CC BY 4.0). Add a license entry first, map labels, and use it as a new held-out lab for a fresh, unseen test. This is the path to a new accuracy claim.
@@ -36,6 +36,11 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW.
 - [ ] App: show "why not sure" with the specific missing bands when the band veto triggers.
 - [ ] Draft `docs/CASE_STUDY.md`: a 600-word portfolio write-up (problem, honest metrics, the two data findings, what's next).
+
+## Follow-ups from 2026-12-22 (Villegas PS → ABS)
+- [ ] **[needs Michael]** Relabel nitrile-bearing Villegas "PS" training spectra as ABS (criterion: C≡N 2237 > 0.02 and 966 present), or drop them? Evidence in `docs/findings/villegas_ps_abs.md`. Record in MODEL_CARD per rule 3.
+- [ ] **Nitrile check for ABS answers (dev only).** The 2 Kedzierski PS → ABS errors have no 2237 band. Test on dev whether requiring the C≡N band before answering ABS (and Acrylic) cuts wrong answers at equal coverage. Note that 911 cm⁻¹ is not diagnostic: PS has its own ~906 band.
+- [ ] **Add a `passes_chemistry` rule for PS training spectra:** no C≡N band at 2237, so ABS/SAN can't hide in PS. Only after Michael decides the relabel question.
 
 ## [needs Michael]
 - [ ] Confirm rubber band assignments in `core.py` (`PENDING_REVIEW`).
