@@ -7,7 +7,7 @@ Tasks marked **[needs Michael]** are skipped by agents.
 - [ ] **Ship the E6 winner.** Change `identify()` to answer only when the top1–top2 *margin* clears a cutoff and, for classes with a band list, at least 70% of expected bands are found. Keep showing library match (rule 4). Choose the margin cutoff in `train.py` on dev data with the existing objective, never on tests. Re-score sealed tests, and label them in README/model card as "re-scored, tests already seen — not a new claim".
 - [ ] **Investigate Villegas PS → ABS (16 dev spectra).** Plot them against PS and ABS references, check ABS's nitrile band at 2237 and butadiene at 966. Write findings to `docs/findings/villegas_ps_abs.md`. Is it a label problem or a model problem? → decision for Michael.
 - [ ] **Investigate FLOPP PE → "PE/PP blend" (13 dev spectra).** Is the PP CH₃ band at 1376 present? Should the blend class need stronger evidence? Findings doc plus a recommendation.
-- [ ] **Shift augmentation.** Add ±4 cm⁻¹ shift copies to training if the dev selective metrics (E6 table) don't get worse. Report LOLO per lab.
+- [x] **Shift augmentation.** Add ±4 cm⁻¹ shift copies to training if the dev selective metrics (E6 table) don't get worse. Report LOLO per lab. *(2026-12-24: not shipped; selective metrics got worse. See `docs/findings/shift_augmentation.md`.)*
 - [ ] **Add a 4th lab: microplastiX SpecDB** (Zenodo 10149551, CC BY 4.0). Add a license entry first, map labels, and use it as a new held-out lab for a fresh, unseen test. This is the path to a new accuracy claim.
 
 ## Findings to verify
@@ -43,3 +43,8 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
 - [x] New README screenshot.
 - [x] Deploy (Streamlit Community Cloud).
+
+## Follow-ups (added 2026-12-24)
+- [ ] **Two-model "not sure".** Label from a ±4 cm⁻¹ shift-augmented model (forced LOLO 0.901 → 0.922), but the margin and band veto from the un-augmented model. Dev only, equal coverage, ≥5 augmentation seeds (seed noise was 6 vs 14 wrong answers).
+- [ ] **Shift robustness probe.** Score the existing LOLO models on held-out dev spectra moved by ±2/±4 cm⁻¹. How sensitive is the shipped model to an instrument calibration offset?
+- [ ] **Downloads behind a TLS-intercepting proxy.** `data.fetch_url` always uses `certifi.where()`, so it ignores `SSL_CERT_FILE`. Honor `SSL_CERT_FILE`/`REQUESTS_CA_BUNDLE` when set (nightly runs needed a workaround).
