@@ -1,0 +1,306 @@
+{
+ "forced": [
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "lolo_balanced": 0.9006666666666666,
+   "per_lab": "frond 0.793, kedzierski 0.967, villegas 0.942"
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "lolo_balanced": 0.922,
+   "per_lab": "frond 0.852, kedzierski 0.972, villegas 0.942"
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "lolo_balanced": 0.9236666666666666,
+   "per_lab": "frond 0.852, kedzierski 0.977, villegas 0.942"
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "lolo_balanced": 0.922,
+   "per_lab": "frond 0.852, kedzierski 0.972, villegas 0.942"
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "lolo_balanced": 0.9123333333333333,
+   "per_lab": "frond 0.823, kedzierski 0.972, villegas 0.942"
+  }
+ ],
+ "selective": [
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "score": "margin",
+   "band_veto": 0,
+   "right_when_answered": 0.9938650306748467,
+   "wrong_answers": 6,
+   "unknowns_named": 0.20175438596491227
+  },
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "score": "margin",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9948875255623721,
+   "wrong_answers": 5,
+   "unknowns_named": 0.09649122807017543
+  },
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "score": "model score",
+   "band_veto": 0,
+   "right_when_answered": 0.9867075664621677,
+   "wrong_answers": 13,
+   "unknowns_named": 0.15789473684210525
+  },
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "score": "model score",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9877300613496932,
+   "wrong_answers": 12,
+   "unknowns_named": 0.08771929824561403
+  },
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "score": "min(rank score, rank match)",
+   "band_veto": 0,
+   "right_when_answered": 0.9785495403472931,
+   "wrong_answers": 21,
+   "unknowns_named": 0.11403508771929824
+  },
+  {
+   "augmentation": "none",
+   "seed": "-",
+   "score": "min(rank score, rank match)",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9795501022494888,
+   "wrong_answers": 20,
+   "unknowns_named": 0.06140350877192982
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "score": "margin",
+   "band_veto": 0,
+   "right_when_answered": 0.9928425357873211,
+   "wrong_answers": 7,
+   "unknowns_named": 0.21929824561403508
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "score": "margin",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9938650306748467,
+   "wrong_answers": 6,
+   "unknowns_named": 0.13157894736842105
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "score": "model score",
+   "band_veto": 0,
+   "right_when_answered": 0.9867075664621677,
+   "wrong_answers": 13,
+   "unknowns_named": 0.18421052631578946
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "score": "model score",
+   "band_veto": 0.7,
+   "right_when_answered": 0.983640081799591,
+   "wrong_answers": 16,
+   "unknowns_named": 0.11403508771929824
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0,
+   "right_when_answered": 0.9795501022494888,
+   "wrong_answers": 20,
+   "unknowns_named": 0.11403508771929824
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 1,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9805725971370143,
+   "wrong_answers": 19,
+   "unknowns_named": 0.07017543859649122
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "score": "margin",
+   "band_veto": 0,
+   "right_when_answered": 0.9897750511247444,
+   "wrong_answers": 10,
+   "unknowns_named": 0.22807017543859648
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "score": "margin",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9856850715746421,
+   "wrong_answers": 14,
+   "unknowns_named": 0.13157894736842105
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "score": "model score",
+   "band_veto": 0,
+   "right_when_answered": 0.9775051124744376,
+   "wrong_answers": 22,
+   "unknowns_named": 0.19298245614035087
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "score": "model score",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9795501022494888,
+   "wrong_answers": 20,
+   "unknowns_named": 0.12280701754385964
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0,
+   "right_when_answered": 0.9795501022494888,
+   "wrong_answers": 20,
+   "unknowns_named": 0.13157894736842105
+  },
+  {
+   "augmentation": "1 copy, \u00b14",
+   "seed": 2,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9805924412665986,
+   "wrong_answers": 19,
+   "unknowns_named": 0.07017543859649122
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "score": "margin",
+   "band_veto": 0,
+   "right_when_answered": 0.9846625766871165,
+   "wrong_answers": 15,
+   "unknowns_named": 0.21929824561403508
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "score": "margin",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9846625766871165,
+   "wrong_answers": 15,
+   "unknowns_named": 0.14912280701754385
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "score": "model score",
+   "band_veto": 0,
+   "right_when_answered": 0.9846625766871165,
+   "wrong_answers": 15,
+   "unknowns_named": 0.18421052631578946
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "score": "model score",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9805725971370143,
+   "wrong_answers": 19,
+   "unknowns_named": 0.12280701754385964
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0,
+   "right_when_answered": 0.9795709908069459,
+   "wrong_answers": 20,
+   "unknowns_named": 0.14035087719298245
+  },
+  {
+   "augmentation": "2 copies, \u00b14",
+   "seed": 1,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9805725971370143,
+   "wrong_answers": 19,
+   "unknowns_named": 0.07894736842105263
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "score": "margin",
+   "band_veto": 0,
+   "right_when_answered": 0.99079754601227,
+   "wrong_answers": 9,
+   "unknowns_named": 0.21052631578947367
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "score": "margin",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9928425357873211,
+   "wrong_answers": 7,
+   "unknowns_named": 0.12280701754385964
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "score": "model score",
+   "band_veto": 0,
+   "right_when_answered": 0.9897750511247444,
+   "wrong_answers": 10,
+   "unknowns_named": 0.19298245614035087
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "score": "model score",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9887525562372188,
+   "wrong_answers": 11,
+   "unknowns_named": 0.11403508771929824
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0,
+   "right_when_answered": 0.9795501022494888,
+   "wrong_answers": 20,
+   "unknowns_named": 0.12280701754385964
+  },
+  {
+   "augmentation": "1 copy, \u00b12",
+   "seed": 1,
+   "score": "min(rank score, rank match)",
+   "band_veto": 0.7,
+   "right_when_answered": 0.9805924412665986,
+   "wrong_answers": 19,
+   "unknowns_named": 0.06140350877192982
+  }
+ ]
+}
