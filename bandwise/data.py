@@ -22,10 +22,14 @@ ROOT = Path(__file__).resolve().parent.parent
 def fetch_url(url, timeout=300):
     """HTTPS download that also works on macOS python.org builds, which ship without CA certificates."""
     import ssl, urllib.request
-    try:
-        import certifi; ctx = ssl.create_default_context(cafile=certifi.where())
-    except ImportError:
-        ctx = ssl.create_default_context()
+    import os
+    if os.environ.get("SSL_CERT_FILE"):                     # respect a configured CA bundle (e.g. a TLS-inspecting proxy)
+        ctx = ssl.create_default_context(cafile=os.environ["SSL_CERT_FILE"])
+    else:
+        try:
+            import certifi; ctx = ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            ctx = ssl.create_default_context()
     req = urllib.request.Request(url, headers={"User-Agent": "Bandwise (+https://github.com/mikesab0/Bandwise)"})
     return urllib.request.urlopen(req, timeout=timeout, context=ctx).read()
 def find():
