@@ -45,3 +45,9 @@ def test_rubber_screen():
     from bandwise.rubber import screen
     assert screen(to_grid(*go("Silicone rubber (not in main model)")), B)["label"] == "Silicone rubber"
     assert not screen(to_grid(*go("PET")), B)["passed"]
+def test_subtype_is_beside_family_not_instead():
+    from bandwise.data import load
+    _, m = load()
+    s = m[m.subtype.notna()]
+    assert set(s.subtype) <= {"HDPE", "LDPE"} and (s.label == "PE").all()   # family label unchanged
+    assert (m.type.isin(["HDPE", "LDPE"]) & m.label.notna()).sum() == len(s)

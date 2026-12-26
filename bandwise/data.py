@@ -6,6 +6,9 @@ from .core import to_grid, clean, GRID
 NAME = {"HDPE":"PE","LDPE":"PE","PE":"PE","PEF":"PE","PP":"PP","PS":"PS","PET":"PET","PVC":"PVC","PA":"Nylon (PA)",
  "PEVA":"EVA","PU":"Polyurethane","ABS":"ABS","PC":"Polycarbonate","PLA":"PLA","CE":"Cellulose","CO":"Cellulose",
  "CA":"Cellulose acetate","AC":"Acrylic"}
+# Subtype, kept beside the family label. Only from the source's own label; empty when the source does not say.
+# Jung 2018 and Villegas-Camacho 2024 name HDPE/LDPE. Not used by the model yet (see docs/NIGHTLY_QUEUE.md).
+SUBTYPE = {"HDPE":"HDPE", "LDPE":"LDPE"}
 BLEND, OTHER = "PE/PP blend", "Other material"
 def _h(c, w, tol=8): return c[np.abs(GRID - w) <= tol].max()
 def passes_chemistry(label, A):
@@ -54,12 +57,14 @@ def load(root=None, with_audit=False):
         m = d[["sample_id", "type"]].copy(); m["study"] = f.split("_")[0]; M.append(m)
     X, m = np.vstack(X), pd.concat(M, ignore_index=True)
     m["label"] = m.type.map(NAME)
+    m["subtype"] = m.type.map(SUBTYPE)
     m.loc[m.sample_id.str.contains("FLOPP-e_EVA"), "label"] = "EVA"                # filed as PVC; name and peaks say EVA
     m.loc[(m.study == "frond") & (m.type == "R"), "label"] = "Rubber (filled)"      # not the same material as Kedzierski "R"
     m.loc[(m.study == "kedzierski") & (m.type == "CE"), "label"] = None             # one broad band; not convincing cellulose
     k = m.study == "kedzierski"
     m.loc[k & (m.type == "R"), "label"] = BLEND       # shows PE (720, 1465) and PP (1376) bands together
     m.loc[k & m.type.isin(["M1", "M2", "U2", "PEL", "CE"]), "label"] = OTHER   # source authors' unresolved groups
+    m.loc[m.label.isna(), "subtype"] = None                                       # a subtype never outlives its family label
     m["env"] = m.sample_id.str.startswith("FLOPP-e")
     tr = (m.study.isin(["kedzierski", "villegas"]) & m.label.notna()).to_numpy()   # FLOPP was curated from known items
     good = np.array([not t or passes_chemistry(l, a) for t, l, a in zip(tr, m.label, X)])
