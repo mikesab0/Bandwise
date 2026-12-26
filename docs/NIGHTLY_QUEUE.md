@@ -15,7 +15,7 @@ Tasks marked **[needs Michael]** are skipped by agents.
 
 ## Subtypes and minority materials (added 2026-12-21)
 Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…), then report a **subtype** only when it clears its own cutoff, chosen on dev data. Otherwise show "type uncertain" and the standard confirmatory test (e.g. DSC melting point for nylons). Never let subtype errors lower family accuracy.
-- [ ] **Subtype labels in data.py.** Keep `label` (family) and add `subtype` from source labels: Jung and Villegas already have HDPE/LDPE (currently merged into PE). Map Open Specy identities later. No model change yet; add per-subtype counts to the model card.
+- [x] **Subtype labels in data.py.** Keep `label` (family) and add `subtype` from source labels: Jung and Villegas already have HDPE/LDPE (currently merged into PE). Map Open Specy identities later. No model change yet; add per-subtype counts to the model card.
 - [ ] **HDPE vs LDPE experiment (dev only).** A second-stage classifier inside PE, scored leave-one-lab-out (Villegas vs Kedzierski/Frond where labeled). Report subtype accuracy at equal coverage and which bands drive it (expect the CH₃ ~1378 and 720/730 doublet). Ship only if it beats "always uncertain" without hurting the family result.
 - [ ] **Subtype band literature sweep.** Open-access sources for: PA6 vs PA6,6 vs PA11/12 vs aramid; HDPE vs LDPE vs LLDPE; PP homopolymer vs random/impact copolymer; PU ester vs ether; PET vs PBT vs PETG; rigid vs plasticized PVC (phthalate bands). Output `docs/findings/subtype_bands.md` with positions, assignments, citations, and a rating per pair: *clear by IR / subtle / needs another method*. Do not edit BANDS; Michael reviews.
 - [ ] **Pool minority materials from Open Specy.** For nylon (by subtype: PA6 143, PA6,6 47, PA11/12 17, aramid 17), PVC (264), PU (144), PLA (503), EVA (122) and PC (57): list the source labs, check and record each lab's license in DATA_LICENSES.md ("Candidates"), drop synthetic or partial-range spectra, and propose a leave-one-lab-out split. Don't train yet; output the plan with counts and licenses for Michael.
@@ -43,3 +43,7 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
 - [x] New README screenshot.
 - [x] Deploy (Streamlit Community Cloud).
+
+## Follow-ups (nightly 2026-12-26)
+- [ ] **HDPE vs LDPE needs a second dev lab.** Only Villegas names PE subtypes in dev (Jung is a sealed test), so the HDPE/LDPE experiment cannot be scored leave-one-lab-out yet. Find a second openly licensed labeled source first (e.g. Open Specy HDPE/LDPE identities, via the minority-materials pooling task) — propose only, with license evidence.
+- [ ] **Villegas HDPE fails the PE band check (29 spectra).** They are excluded from training before the 60-per-type sample. Plot a sample; is it noisy data or a check that is too strict for HDPE (2915/2848 heights)? Findings doc, no label change.

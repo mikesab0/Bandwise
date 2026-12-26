@@ -6,12 +6,23 @@
 ## Training data
 1,429 spectra, 17 classes: ABS, acrylic, cellulose, cellulose acetate, EVA, nylon, PE, PE/PP blend, PET, PLA, PP, PS, PVC, polycarbonate, polyurethane, filled rubber and "other material".
 
+## Subtypes (recorded, not yet predicted)
+`data.py` keeps `label` (family) and adds `subtype` from the source's own label. Only Jung 2018 and Villegas-Camacho 2024 name PE subtypes; every other PE spectrum has no subtype. Counts after cleaning and de-duplication:
+
+| PE subtype | Dev (training) | Sealed test |
+|---|---|---|
+| HDPE | 60 (Villegas) | 438 (Jung) |
+| LDPE | 60 (Villegas) | 37 (Jung) |
+| not given | 380 (Kedzierski 362, Frond 18) | 49 (Frond) |
+
+Only one dev lab names PE subtypes, so a leave-one-lab-out subtype score is not yet possible on dev data. 29 Villegas HDPE spectra fail the PE band check and are excluded before the 60-per-type sample.
+
 ## Known failures
 - **Mostly PE and PP.** They are 862 of the 948 named test spectra.
 - **No test coverage:** PLA, acrylic, filled rubber and PE/PP blend have no named test spectra. ABS and polycarbonate have one each.
 - **Unfamiliar materials:** it stayed silent on 17 of 47 spectra outside the test labels. 39 of those are Jung's "Mixture" group, 30 of which it called PE/PP blend.
 - **Weathered PE:** it answered only 12 of 49.
-- **HDPE and LDPE** are not separated.
+- **HDPE and LDPE** are not separated. The model predicts the family (PE) only.
 
 - **Acrylic is acrylic fiber (PAN).** The class comes from fibers with a nitrile band. A PMMA fiber from FLOPP-e (not a test label) was called "Acrylic" with high confidence, so treat "Acrylic" as polyacrylonitrile-type fiber, not PMMA.
 
