@@ -29,7 +29,7 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] **ATR vs. transmission correction.** From open-access sources, describe the standard ATR correction (penetration-depth scaling) and test on dev whether applying it to transmission-mode training data improves leave-one-lab-out results.
 
 ## Features
-- [ ] **Chart: overlapping band labels.** When two expected bands are within ~20 cm⁻¹ (e.g. PU 1725 and found-at 1708), their labels print on top of each other. Stagger or merge them. Reported by Michael from the PU 2 foam spectrum, 2026-12-21.
+- [x] **Chart: overlapping band labels.** When two expected bands are within ~20 cm⁻¹ (e.g. PU 1725 and found-at 1708), their labels print on top of each other. Stagger or merge them. Reported by Michael from the PU 2 foam spectrum, 2026-12-21.
 - [ ] **PU amide II (1530) often marked missing.** On dev PU spectra only, check where amide II actually appears (e.g. 1510–1545) and whether the ±12 cm⁻¹ tolerance is too tight for broad bands. Propose a per-band tolerance with a citation; Michael reviews.
 - [ ] Bruker OPUS reader. Find openly licensed sample files first; check the license of any parsing library.
 - [ ] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW.
@@ -43,3 +43,8 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
 - [x] New README screenshot.
 - [x] Deploy (Streamlit Community Cloud).
+
+## Follow-ups (added 2026-12-28)
+- [ ] **PDF report band labels.** `report.py` draws band spans but no position labels; reuse `chart.band_labels` so the PDF shows the same numbers as the app.
+- [ ] **Network for nightly runs.** zenodo.org, doi.org, PMC, MDPI, arXiv, OSF and Figshare are blocked in the nightly environment, so microplastiX, the literature sweeps and the data scout keep getting skipped. Allow them in the environment's network settings, or mark those tasks [needs Michael]. [needs Michael]
+

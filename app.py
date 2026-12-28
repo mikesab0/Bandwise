@@ -3,11 +3,13 @@ from pathlib import Path
 from bandwise.core import GRID, KEEP, BANDS, PENDING_REVIEW, BAND_SOURCES, clean, explain, features, identify, read_file, to_grid
 from bandwise.rubber import screen
 from bandwise.report import build_pdf
+from bandwise.chart import band_labels
 
 HERE = Path(__file__).parent
 st.set_page_config(page_title="Bandwise · FTIR polymer ID", page_icon="🔬", layout="wide")
 
 GREEN, AMBER, GRAY, BLUE, RED = "#15803d", "#b45309", "#9ca3af", "#2563eb", "#b91c1c"
+ROW_PX = 30   # vertical step between staggered band-label rows
 st.markdown("""<style>
 .block-container {padding-top: 3.2rem; max-width: 1250px}
 .siq-head h1 {font-size: 2rem; margin: 0}
@@ -101,10 +103,12 @@ def spectrum_figure(r, show_ref, use_rubber=False):
     for b, why_b, hit, at in ev:
         xb = at if hit else b
         f.add_vrect(x0=xb - 6, x1=xb + 6, fillcolor=GREEN if hit else "#ef4444", opacity=.12 if hit else .07, line_width=0)
-        f.add_annotation(x=xb, y=1.04, text=f"{xb:.0f}", showarrow=False, textangle=-90, yanchor="bottom",
-                         font=dict(size=10, color=GREEN if hit else RED), hovertext=why_b)
-    f.update_layout(height=430, margin=dict(l=10, r=10, t=50, b=10), plot_bgcolor="white", paper_bgcolor="rgba(0,0,0,0)",
-                    hovermode="x unified", legend=dict(orientation="h", y=1.18, x=0),
+    labels = band_labels(ev); extra = ROW_PX * max((l["row"] for l in labels), default=0)
+    for l in labels:   # close labels go on separate rows; same-peak labels merge (hover lists both bands)
+        f.add_annotation(x=l["x"], y=1.04, yshift=ROW_PX * l["row"], text=l["text"], showarrow=False, textangle=-90, yanchor="bottom",
+                         font=dict(size=10, color=GREEN if l["hit"] else RED), hovertext=l["hover"])
+    f.update_layout(height=430 + extra, margin=dict(l=10, r=10, t=50 + extra, b=10), plot_bgcolor="white", paper_bgcolor="rgba(0,0,0,0)",
+                    hovermode="x unified", legend=dict(orientation="h", yref="container", y=1, yanchor="top", x=0),
                     xaxis=dict(title="Wavenumber (cm⁻¹)", gridcolor="#f1f5f9", range=[3600, 680]),
                     yaxis=dict(title="Absorbance (scaled)", showticklabels=False, gridcolor="#f1f5f9", zeroline=False))
     return f
