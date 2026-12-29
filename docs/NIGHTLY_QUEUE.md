@@ -30,12 +30,15 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 
 ## Features
 - [ ] **Chart: overlapping band labels.** When two expected bands are within ~20 cm⁻¹ (e.g. PU 1725 and found-at 1708), their labels print on top of each other. Stagger or merge them. Reported by Michael from the PU 2 foam spectrum, 2026-12-21.
-- [ ] **PU amide II (1530) often marked missing.** On dev PU spectra only, check where amide II actually appears (e.g. 1510–1545) and whether the ±12 cm⁻¹ tolerance is too tight for broad bands. Propose a per-band tolerance with a citation; Michael reviews.
+- [x] **PU amide II (1530) often marked missing.** (2026-12-29: amide II is fine on dev, 13/14; the miss is N–H 3325. See `docs/findings/pu_amide2.md`.) On dev PU spectra only, check where amide II actually appears (e.g. 1510–1545) and whether the ±12 cm⁻¹ tolerance is too tight for broad bands. Propose a per-band tolerance with a citation; Michael reviews.
 - [ ] Bruker OPUS reader. Find openly licensed sample files first; check the license of any parsing library.
 - [ ] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW.
 - [ ] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW.
 - [ ] App: show "why not sure" with the specific missing bands when the band veto triggers.
 - [ ] Draft `docs/CASE_STUDY.md`: a 600-word portfolio write-up (problem, honest metrics, the two data findings, what's next).
+
+- [ ] **Per-band tolerance in `explain()` (after Michael rules on `docs/findings/pu_amide2.md`).** Allow a band entry to carry its own tolerance (e.g. PU N–H 3315 ±25), cited and PENDING_REVIEW, and re-run the E1/E6 band-veto tables on dev.
+- [ ] **PU carbonyl as "either" band.** Free (~1730) and H-bonded (~1705) urethane C=O rarely both appear; test, on dev, counting them as one expected band, so a single carbonyl isn't scored as a miss.
 
 ## [needs Michael]
 - [ ] Confirm rubber band assignments in `core.py` (`PENDING_REVIEW`).
