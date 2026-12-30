@@ -16,7 +16,7 @@ Tasks marked **[needs Michael]** are skipped by agents.
 ## Subtypes and minority materials (added 2026-12-21)
 Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…), then report a **subtype** only when it clears its own cutoff, chosen on dev data. Otherwise show "type uncertain" and the standard confirmatory test (e.g. DSC melting point for nylons). Never let subtype errors lower family accuracy.
 - [ ] **Subtype labels in data.py.** Keep `label` (family) and add `subtype` from source labels: Jung and Villegas already have HDPE/LDPE (currently merged into PE). Map Open Specy identities later. No model change yet; add per-subtype counts to the model card.
-- [ ] **HDPE vs LDPE experiment (dev only).** A second-stage classifier inside PE, scored leave-one-lab-out (Villegas vs Kedzierski/Frond where labeled). Report subtype accuracy at equal coverage and which bands drive it (expect the CH₃ ~1378 and 720/730 doublet). Ship only if it beats "always uncertain" without hurting the family result.
+- [x] **HDPE vs LDPE experiment (dev only).** Done 2026-12-30 (`docs/findings/hdpe_ldpe.md`): not shippable, because only one dev lab (Villegas) names a subtype, so LOLO cannot be scored. A second-stage classifier inside PE, scored leave-one-lab-out (Villegas vs Kedzierski/Frond where labeled). Report subtype accuracy at equal coverage and which bands drive it (expect the CH₃ ~1378 and 720/730 doublet). Ship only if it beats "always uncertain" without hurting the family result.
 - [ ] **Subtype band literature sweep.** Open-access sources for: PA6 vs PA6,6 vs PA11/12 vs aramid; HDPE vs LDPE vs LLDPE; PP homopolymer vs random/impact copolymer; PU ester vs ether; PET vs PBT vs PETG; rigid vs plasticized PVC (phthalate bands). Output `docs/findings/subtype_bands.md` with positions, assignments, citations, and a rating per pair: *clear by IR / subtle / needs another method*. Do not edit BANDS; Michael reviews.
 - [ ] **Pool minority materials from Open Specy.** For nylon (by subtype: PA6 143, PA6,6 47, PA11/12 17, aramid 17), PVC (264), PU (144), PLA (503), EVA (122) and PC (57): list the source labs, check and record each lab's license in DATA_LICENSES.md ("Candidates"), drop synthetic or partial-range spectra, and propose a leave-one-lab-out split. Don't train yet; output the plan with counts and licenses for Michael.
 - [ ] **Villegas PVC audit (185 training spectra fail the PVC chemistry check).** Plot a sample against good PVC references; check 1427, 1254, 1330, 960 and 690–610 (C–Cl). Is it mislabeled data or a too-strict check in `passes_chemistry`? Findings doc and a decision question for Michael.
@@ -36,6 +36,11 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW.
 - [ ] App: show "why not sure" with the specific missing bands when the band veto triggers.
 - [ ] Draft `docs/CASE_STUDY.md`: a 600-word portfolio write-up (problem, honest metrics, the two data findings, what's next).
+
+## Follow-ups from 2026-12-30 (HDPE vs LDPE)
+- [ ] **Find a second subtype-labeled PE source.** Check whether microplastiX SpecDB and Open Specy HDPE/LDPE entries carry subtype labels, and record each lab's license under "Candidates". Without one, the PE subtype cannot be validated leave-one-lab-out.
+- [ ] **Noise robustness of the CH₃ index.** Add measured-noise levels from Kedzierski/FLOPP to Villegas HDPE and check how often noise alone crosses the 1376–1380 cut (dev only).
+- [ ] **Better carbonyl index for the weathering check.** Use the band area 1650–1850 over 1420–1500 (standard carbonyl-index form) instead of the second-derivative depth, then repeat the CH₃ vs. oxidation check. Overlaps with the weathering literature task.
 
 ## [needs Michael]
 - [ ] Confirm rubber band assignments in `core.py` (`PENDING_REVIEW`).

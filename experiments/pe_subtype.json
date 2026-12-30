@@ -1,0 +1,164 @@
+{
+ "n_pe_dev": 500,
+ "counts": {
+  "Frond PE": 18,
+  "Kedzierski PE": 228,
+  "Kedzierski PEF": 134,
+  "Villegas HDPE": 60,
+  "Villegas LDPE": 60
+ },
+ "labs_with_subtype_labels": [
+  "villegas"
+ ],
+ "quartiles": {
+  "Frond PE": {
+   "ch3_index": [
+    0.018,
+    0.048,
+    0.061
+   ],
+   "r730_720": [
+    0.0,
+    0.078,
+    0.328
+   ],
+   "carbonyl_index": [
+    0.0,
+    0.001,
+    0.004
+   ]
+  },
+  "Kedzierski PE": {
+   "ch3_index": [
+    0.046,
+    0.055,
+    0.07
+   ],
+   "r730_720": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "carbonyl_index": [
+    0.045,
+    0.073,
+    0.097
+   ]
+  },
+  "Kedzierski PEF": {
+   "ch3_index": [
+    0.046,
+    0.06,
+    0.068
+   ],
+   "r730_720": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "carbonyl_index": [
+    0.016,
+    0.044,
+    0.069
+   ]
+  },
+  "Villegas HDPE": {
+   "ch3_index": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "r730_720": [
+    0.125,
+    0.188,
+    0.246
+   ],
+   "carbonyl_index": [
+    0.065,
+    0.077,
+    0.106
+   ]
+  },
+  "Villegas LDPE": {
+   "ch3_index": [
+    0.044,
+    0.049,
+    0.054
+   ],
+   "r730_720": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "carbonyl_index": [
+    0.038,
+    0.126,
+    0.142
+   ]
+  }
+ },
+ "villegas_auc_LDPE_vs_HDPE": {
+  "ch3_index": 1.0,
+  "r730_720": 0.035833333333333335,
+  "carbonyl_index": 0.5958333333333333,
+  "full-spectrum logistic, random 5-fold (optimistic)": 1.0
+ },
+ "villegas_midpoint_cut_ch3": 0.024472306580650152,
+ "transfer_share": {
+  "Frond PE": {
+   "HDPE": 0.333,
+   "LDPE": 0.667
+  },
+  "Kedzierski PE": {
+   "HDPE": 0.075,
+   "LDPE": 0.925
+  },
+  "Kedzierski PEF": {
+   "HDPE": 0.097,
+   "LDPE": 0.903
+  }
+ },
+ "resolution_check": [
+  {
+   "extra_blur_fwhm": 0,
+   "hdpe_median": 0.0,
+   "ldpe_median": 0.048944613161300304,
+   "hdpe_called_ldpe": 0.0,
+   "ldpe_called_hdpe": 0.0,
+   "auc": 1.0
+  },
+  {
+   "extra_blur_fwhm": 4,
+   "hdpe_median": 0.0,
+   "ldpe_median": 0.05048884773794332,
+   "hdpe_called_ldpe": 0.0,
+   "ldpe_called_hdpe": 0.0,
+   "auc": 1.0
+  },
+  {
+   "extra_blur_fwhm": 8,
+   "hdpe_median": 0.0,
+   "ldpe_median": 0.05437112715947461,
+   "hdpe_called_ldpe": 0.016666666666666666,
+   "ldpe_called_hdpe": 0.0,
+   "auc": 1.0
+  },
+  {
+   "extra_blur_fwhm": 12,
+   "hdpe_median": 0.0,
+   "ldpe_median": 0.052945037237822,
+   "hdpe_called_ldpe": 0.016666666666666666,
+   "ldpe_called_hdpe": 0.0,
+   "auc": 1.0
+  },
+  {
+   "extra_blur_fwhm": 16,
+   "hdpe_median": 0.0,
+   "ldpe_median": 0.05069826003239044,
+   "hdpe_called_ldpe": 0.05,
+   "ldpe_called_hdpe": 0.0,
+   "auc": 1.0
+  }
+ ],
+ "unlabeled_spearman_ch3_vs_carbonyl": 0.05597651023720927
+}
