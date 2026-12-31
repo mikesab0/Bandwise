@@ -17,7 +17,7 @@ Tasks marked **[needs Michael]** are skipped by agents.
 Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…), then report a **subtype** only when it clears its own cutoff, chosen on dev data. Otherwise show "type uncertain" and the standard confirmatory test (e.g. DSC melting point for nylons). Never let subtype errors lower family accuracy.
 - [ ] **Subtype labels in data.py.** Keep `label` (family) and add `subtype` from source labels: Jung and Villegas already have HDPE/LDPE (currently merged into PE). Map Open Specy identities later. No model change yet; add per-subtype counts to the model card.
 - [ ] **HDPE vs LDPE experiment (dev only).** A second-stage classifier inside PE, scored leave-one-lab-out (Villegas vs Kedzierski/Frond where labeled). Report subtype accuracy at equal coverage and which bands drive it (expect the CH₃ ~1378 and 720/730 doublet). Ship only if it beats "always uncertain" without hurting the family result.
-- [ ] **Subtype band literature sweep.** Open-access sources for: PA6 vs PA6,6 vs PA11/12 vs aramid; HDPE vs LDPE vs LLDPE; PP homopolymer vs random/impact copolymer; PU ester vs ether; PET vs PBT vs PETG; rigid vs plasticized PVC (phthalate bands). Output `docs/findings/subtype_bands.md` with positions, assignments, citations, and a rating per pair: *clear by IR / subtle / needs another method*. Do not edit BANDS; Michael reviews.
+- [x] **Subtype band literature sweep.** (done 2026-12-31, `docs/findings/subtype_bands.md`; search excerpts only, full texts not read) Open-access sources for: PA6 vs PA6,6 vs PA11/12 vs aramid; HDPE vs LDPE vs LLDPE; PP homopolymer vs random/impact copolymer; PU ester vs ether; PET vs PBT vs PETG; rigid vs plasticized PVC (phthalate bands). Output `docs/findings/subtype_bands.md` with positions, assignments, citations, and a rating per pair: *clear by IR / subtle / needs another method*. Do not edit BANDS; Michael reviews.
 - [ ] **Pool minority materials from Open Specy.** For nylon (by subtype: PA6 143, PA6,6 47, PA11/12 17, aramid 17), PVC (264), PU (144), PLA (503), EVA (122) and PC (57): list the source labs, check and record each lab's license in DATA_LICENSES.md ("Candidates"), drop synthetic or partial-range spectra, and propose a leave-one-lab-out split. Don't train yet; output the plan with counts and licenses for Michael.
 - [ ] **Villegas PVC audit (185 training spectra fail the PVC chemistry check).** Plot a sample against good PVC references; check 1427, 1254, 1330, 960 and 690–610 (C–Cl). Is it mislabeled data or a too-strict check in `passes_chemistry`? Findings doc and a decision question for Michael.
 
@@ -43,3 +43,10 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
 - [x] New README screenshot.
 - [x] Deploy (Streamlit Community Cloud).
+
+## Follow-ups from 2026-12-31 (subtype band sweep)
+- [ ] **Verify subtype band citations against full text.** `docs/findings/subtype_bands.md` was built from search excerpts only (fetching was blocked). When PMC, MDPI and Spectroscopy Online can be reached, check each [S] entry and find sources for the [B] ones (aramid 1610/1310/820, PA6 α/γ 959/928/975, PBT 917, phthalate C–O 1270/1120/1070).
+- [ ] **Plasticized PVC vs the PVC chemistry check (dev only).** Count dev PVC spectra with a strong ~1715–1726 C=O plus 1600/1580. Do they fail `passes_chemistry` or get called EVA or polyester? Link this to the Villegas PVC audit (#7).
+- [ ] **PU polyether marker position.** `BANDS["Polyurethane"]` lists C-O-C at 1078. The literature says ~1110, and one excerpt says ~1000. Check where it falls on dev PU spectra and propose a fix with a citation (PENDING_REVIEW).
+- [ ] **PP impact copolymer vs "PE/PP blend".** An impact PP has PE-like 720/730 bands. Check whether the blend class mixes them up (dev only); see #3.
+
