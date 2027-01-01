@@ -45,3 +45,15 @@ def test_rubber_screen():
     from bandwise.rubber import screen
     assert screen(to_grid(*go("Silicone rubber (not in main model)")), B)["label"] == "Silicone rubber"
     assert not screen(to_grid(*go("PET")), B)["passed"]
+
+def test_filler_screen():
+    """Synthetic calcite bands on a PE-like spectrum are flagged; PE's own 719 rock alone is not."""
+    from bandwise.fillers import screen
+    g = lambda w, s, h=1.0: h * np.exp(-0.5 * ((GRID - w) / s) ** 2)
+    pe = g(2915, 10) + .8 * g(2848, 8) + .4 * g(1465, 6) + .3 * g(719, 4)
+    assert screen(pe, "PE") == []
+    filled = pe + .4 * g(1420, 25) + .3 * g(875, 4) + .2 * g(712, 3)
+    assert [f["filler"] for f in screen(filled, "PE")] == ["Calcium carbonate"]
+    # PET's own 872 aromatic band must not count as carbonate nu2
+    pet = g(1715, 8) + g(1242, 10) + .5 * g(872, 4) + .3 * g(1420, 20) + .3 * g(712, 3)
+    assert screen(pet, "PET") == []

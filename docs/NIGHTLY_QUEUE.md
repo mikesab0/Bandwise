@@ -32,7 +32,7 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] **Chart: overlapping band labels.** When two expected bands are within ~20 cm⁻¹ (e.g. PU 1725 and found-at 1708), their labels print on top of each other. Stagger or merge them. Reported by Michael from the PU 2 foam spectrum, 2026-12-21.
 - [ ] **PU amide II (1530) often marked missing.** On dev PU spectra only, check where amide II actually appears (e.g. 1510–1545) and whether the ±12 cm⁻¹ tolerance is too tight for broad bands. Propose a per-band tolerance with a citation; Michael reviews.
 - [ ] Bruker OPUS reader. Find openly licensed sample files first; check the license of any parsing library.
-- [ ] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW.
+- [x] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW. (2027-01-01: `bandwise/fillers.py`, `docs/findings/filler_flags.md`; not wired into the app)
 - [ ] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW.
 - [ ] App: show "why not sure" with the specific missing bands when the band veto triggers.
 - [ ] Draft `docs/CASE_STUDY.md`: a 600-word portfolio write-up (problem, honest metrics, the two data findings, what's next).
@@ -43,3 +43,9 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] [needs Michael] Send the permission emails (drafts in the private notes repo).
 - [x] New README screenshot.
 - [x] Deploy (Streamlit Community Cloud).
+
+## Follow-ups (added 2027-01-01)
+- [ ] **Villegas PVC and CaCO₃ shortcut (dev only).** 47/60 Villegas PVC training spectra show calcite (872/712). Check in LOLO whether the model relies on 872 for PVC: mask 860–885 and 705–718 and compare PVC recall per lab.
+- [ ] **Silica flag that works on PP.** Cite PP's own ~1100/~808 bands (isotactic helix) before adding them to `BANDS` (PENDING_REVIEW), then re-run `experiments/filler_flags.py`, or use band width instead of peak presence.
+- [ ] **Filler note in the app** (after Michael confirms the filler bands): show "possible filler" under the answer, never changing the label.
+
