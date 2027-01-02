@@ -33,9 +33,14 @@ Design rule: identify the **family** first (Nylon, PE, PP, Polyester, PU, PVC…
 - [ ] **PU amide II (1530) often marked missing.** On dev PU spectra only, check where amide II actually appears (e.g. 1510–1545) and whether the ±12 cm⁻¹ tolerance is too tight for broad bands. Propose a per-band tolerance with a citation; Michael reviews.
 - [ ] Bruker OPUS reader. Find openly licensed sample files first; check the license of any parsing library.
 - [ ] Filler and blend flags: calcium carbonate (~1420 and 875 cm⁻¹), talc, silica. Evaluate on dev; mark bands PENDING_REVIEW.
-- [ ] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW.
+- [x] FKM / fluoroelastomer band screen (strong C–F 1100–1250 cm⁻¹); no spectra needed. PENDING_REVIEW. → `bandwise/fluoro.py`, `docs/findings/fkm_screen.md` (2027-01-02)
 - [ ] App: show "why not sure" with the specific missing bands when the band veto triggers.
 - [ ] Draft `docs/CASE_STUDY.md`: a 600-word portfolio write-up (problem, honest metrics, the two data findings, what's next).
+
+## Follow-ups (2027-01-02, from the FKM screen)
+- [ ] **Show the fluoropolymer flag in the app** next to "Not sure" and the rubber screen, labeled unvalidated. Only after Michael accepts the `fluoro.py` bands.
+- [ ] **Find openly licensed FKM/PVDF/PTFE spectra** to measure the screen's sensitivity (proposal only, license evidence in DATA_LICENSES.md "Candidates"). Primpke 2018 ESM may include PTFE; check once static-content.springer.com is reachable.
+- [ ] **Verify fluoropolymer citations in full text** (PMC6835360, doi:10.1039/C7RA01267E, Nascimento 2024) once PMC, RSC and doi.org are reachable. Tonight's positions come from search excerpts.
 
 ## [needs Michael]
 - [ ] Confirm rubber band assignments in `core.py` (`PENDING_REVIEW`).

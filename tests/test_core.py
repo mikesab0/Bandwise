@@ -45,3 +45,12 @@ def test_rubber_screen():
     from bandwise.rubber import screen
     assert screen(to_grid(*go("Silicone rubber (not in main model)")), B)["label"] == "Silicone rubber"
     assert not screen(to_grid(*go("PET")), B)["passed"]
+
+def test_fluoro_screen():
+    from bandwise import fluoro
+    g = lambda bands: sum(h * np.exp(-0.5 * ((GRID - w) / s) ** 2) for w, h, s in bands) + 0.01
+    assert fluoro.screen(g([(1205, 1, 12), (1150, .85, 10)]))["hint"].startswith("PTFE")
+    assert fluoro.screen(g([(2982, .08, 10), (1400, .45, 8), (1180, 1, 14), (880, .5, 6)]))["hint"].startswith("VDF")
+    assert fluoro.screen(g([(1715, 1, 10), (1242, .9, 12), (2920, .3, 10)])) is None        # ester: carbonyl veto
+    assert fluoro.screen(g([(1100, 1, 30), (2920, .2, 10)])) is None                         # polyether at the edge
+    assert fluoro.screen(to_grid(*go("PET"))) is None
