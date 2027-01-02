@@ -24,6 +24,10 @@
 - **Band assignments** for rubbers are cited (Socrates 2001; Launer & Arkles 2013) and pending review by a chemist.
 - **Excluded:** Cowger et al. plate-reader rubber spectra, which failed visual inspection (see DATA_LICENSES.md).
 
+## Fluoropolymer screen (not part of the model; not shown in the app yet)
+- **What:** a band rule in `bandwise/fluoro.py`: a strong C–F peak at 1140–1225 cm⁻¹, weak C–H and no carbonyl give "Possible fluoropolymer", with a hint (VDF-containing from 1400 cm⁻¹, or PTFE-like). Bands are PENDING_REVIEW.
+- **Dev:** 0 false flags in 1481 spectra. **Sensitivity is unknown**, because no fluoropolymer spectra are in the open data. See `docs/findings/fkm_screen.md`.
+
 ## Label decisions
 - Five FLOPP-e spectra filed as PVC are named EVA and show EVA bands, so they are treated as EVA. They are in the test set.
 - Kedzierski "R" shows both PE and PP bands, so it is "PE/PP blend" and kept apart from FLOPP rubber.
